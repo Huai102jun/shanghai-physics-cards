@@ -1,0 +1,3778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="上海高一物理（沪科技版 必修第一册与必修第二册）学习卡片网站，支持按教材章节随机生成概念与计算卡片，内置 8 套完整交互式物理实验演示与 DIS 数据讲解。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231d4ed8'/%3E%3Ccircle cx='16' cy='16' r='2.8' fill='%23fff'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='4.6' fill='none' stroke='%23fff' stroke-width='2' transform='rotate(28 16 16)'/%3E%3Cellipse cx='16' cy='16' rx='11' ry='4.6' fill='none' stroke='%23fff' stroke-width='2' transform='rotate(-28 16 16)'/%3E%3C/svg%3E" />
+  <title>沪高一物理 · 探究学习卡与交互实验工坊</title>
+  <script src="./tailwindcss.min.js"></script>
+  <style>
+
+    /* Standalone site design tokens (light + dark) */
+    :root {
+      --background: #f5f7fa;
+      --content: #f8fafc;
+      --card: #ffffff;
+      --sidebar: #f1f5f9;
+      --border: #e2e8f0;
+      --card-border: #e2e8f0;
+      --foreground: #0f172a;
+      --muted-foreground: #64748b;
+      --placeholder: #94a3b8;
+      --code-foreground: #1e293b;
+      --primary: #1d4ed8;
+      --primary-foreground: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-foreground: #0f172a;
+      --accent: #dbeafe;
+      --link: #1d4ed8;
+      --success: #15803d;
+      --warning: #b45309;
+      --error: #b91c1c;
+      --chart-1: #2563eb;
+      --chart-2: #e11d48;
+      --chart-3: #059669;
+      --chart-4: #d97706;
+      --chart-5: #0891b2;
+      --chart-6: #475569;
+      color-scheme: light;
+    }
+    html.dark {
+      --background: #0b1120;
+      --content: #0f172a;
+      --card: #111827;
+      --sidebar: #0f172a;
+      --border: #263144;
+      --card-border: #263144;
+      --foreground: #e5eaf3;
+      --muted-foreground: #94a3b8;
+      --placeholder: #64748b;
+      --code-foreground: #e2e8f0;
+      --primary: #60a5fa;
+      --primary-foreground: #0b1120;
+      --secondary: #1e293b;
+      --secondary-foreground: #e5eaf3;
+      --accent: #1e3a5f;
+      --link: #60a5fa;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #60a5fa;
+      --chart-2: #fb7185;
+      --chart-3: #34d399;
+      --chart-4: #fbbf24;
+      --chart-5: #22d3ee;
+      --chart-6: #94a3b8;
+      color-scheme: dark;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not(.light) {
+        --background: #0b1120;
+        --content: #0f172a;
+        --card: #111827;
+        --sidebar: #0f172a;
+        --border: #263144;
+        --card-border: #263144;
+        --foreground: #e5eaf3;
+        --muted-foreground: #94a3b8;
+        --placeholder: #64748b;
+        --code-foreground: #e2e8f0;
+        --primary: #60a5fa;
+        --primary-foreground: #0b1120;
+        --secondary: #1e293b;
+        --secondary-foreground: #e5eaf3;
+        --accent: #1e3a5f;
+        --link: #60a5fa;
+        --success: #4ade80;
+        --warning: #fbbf24;
+        --error: #f87171;
+        --chart-1: #60a5fa;
+        --chart-2: #fb7185;
+        --chart-3: #34d399;
+        --chart-4: #fbbf24;
+        --chart-5: #22d3ee;
+        --chart-6: #94a3b8;
+        color-scheme: dark;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Clean custom scrollbar */
+    .thin-scroll::-webkit-scrollbar { height: 5px; width: 5px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
+    /* Hide scrollbar utility for pill strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* 3D Flashcard Flip */
+    .card-scene {
+      perspective: 1400px;
+    }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+    }
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      width: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-face-front {
+      position: relative;
+      z-index: 2;
+    }
+    .card-face-back {
+      position: absolute;
+      inset: 0;
+      transform: rotateY(180deg);
+      overflow-y: auto;
+    }
+    /* When flipped, let back face dictate height gracefully via JS sync class */
+    .card-inner.is-flipped .card-face-front {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .card-inner.is-flipped .card-face-back {
+      position: relative;
+      inset: auto;
+      z-index: 2;
+    }
+
+    /* Clean Physics Math Typography */
+    .math {
+      font-family: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+      letter-spacing: 0.01em;
+    }
+    .math i { font-style: italic; }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      line-height: 1.08;
+      margin: 0 0.14em;
+      font-size: 0.9em;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.25px solid currentColor;
+      padding: 0 0.22em 0.08em;
+    }
+    .frac > span:last-child {
+      padding: 0.08em 0.22em 0;
+    }
+    .vec {
+      display: inline-block;
+      position: relative;
+      font-style: italic;
+    }
+    .vec::before {
+      content: "→";
+      position: absolute;
+      top: -0.62em;
+      left: 50%;
+      transform: translateX(-50%) scale(0.75, 0.55);
+      font-style: normal;
+      font-weight: 600;
+      line-height: 1;
+    }
+    .sqrt {
+      display: inline-flex;
+      align-items: stretch;
+      vertical-align: middle;
+    }
+    .sqrt-rad {
+      font-size: 1.05em;
+      line-height: 1;
+      margin-right: 0.02em;
+      transform: translateY(0.06em);
+    }
+    .sqrt-body {
+      border-top: 1.25px solid currentColor;
+      padding: 0.06em 0.16em 0;
+      line-height: 1.15;
+    }
+
+    /* Subtle tactile hover */
+    .btn-press {
+      transition: transform 0.14s ease, background-color 0.16s ease, border-color 0.16s ease, opacity 0.16s ease;
+    }
+    .btn-press:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    /* Range slider polish */
+    input[type="range"].phy-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border);
+      outline: none;
+    }
+    input[type="range"].phy-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background: var(--primary);
+      border: 2px solid var(--card);
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.22);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].phy-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+    input[type="range"].phy-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      background: var(--primary);
+      border: 2px solid var(--card);
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.22);
+    }
+
+    /* Gentle fade-slide enter */
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .enter-anim {
+      animation: fadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Subtle surface paper line texture inside card formula callout */
+    .formula-band {
+      background: color-mix(in srgb, var(--primary) 6%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--primary) 18%, var(--border));
+    }
+    .soft-panel {
+      background: color-mix(in srgb, var(--foreground) 3%, var(--card));
+    }
+    .canvas-shell {
+      background: var(--content);
+      border: 1px solid var(--border);
+    }
+    .status-pill-mastered {
+      background: color-mix(in srgb, var(--success) 14%, transparent);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 32%, transparent);
+    }
+    .status-pill-review {
+      background: color-mix(in srgb, var(--warning) 14%, transparent);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 32%, transparent);
+    }
+    .status-pill-unsure {
+      background: color-mix(in srgb, var(--error) 12%, transparent);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 28%, transparent);
+    }
+    .tag-chip {
+      background: color-mix(in srgb, var(--foreground) 5%, transparent);
+      border: 1px solid var(--border);
+      color: var(--muted-foreground);
+    }
+    .active-tab {
+      background: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+    .active-chip {
+      background: color-mix(in srgb, var(--primary) 13%, transparent);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 42%, transparent);
+      font-weight: 600;
+    }
+    .mistake-box {
+      background: color-mix(in srgb, var(--warning) 8%, var(--card));
+      border: 1px solid color-mix(in srgb, var(--warning) 28%, var(--border));
+    }
+    .mcq-correct {
+      background: color-mix(in srgb, var(--success) 14%, var(--card)) !important;
+      border-color: var(--success) !important;
+      color: var(--foreground) !important;
+    }
+    .mcq-wrong {
+      background: color-mix(in srgb, var(--error) 12%, var(--card)) !important;
+      border-color: var(--error) !important;
+      color: var(--foreground) !important;
+    }
+    .step-active {
+      background: color-mix(in srgb, var(--primary) 10%, var(--card));
+      border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] min-h-full">
+
+  <!-- Sticky Top App Header -->
+  <header class="sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0" style="background: var(--primary); color: var(--primary-foreground);">
+          <svg class="w-4.5 h-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="2.2"></circle>
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(28 12 12)"></ellipse>
+            <ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(-28 12 12)"></ellipse>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight truncate">沪高一物理 · 探究学习卡</h1>
+          <p class="text-xs text-[var(--muted-foreground)] leading-tight truncate">沪科技版 必修一 / 必修二 · DIS 交互实验</p>
+        </div>
+      </div>
+
+      <!-- Primary View Navigation -->
+      <nav aria-label="主视图切换" class="flex items-center gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--background)]">
+        <button id="nav-cards" type="button" onclick="app.switchView('cards')" class="btn-press px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap border border-transparent">
+          随机抽卡
+        </button>
+        <button id="nav-labs" type="button" onclick="app.switchView('labs')" class="btn-press px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap border border-transparent">
+          实验工坊
+        </button>
+        <button id="nav-library" type="button" onclick="app.switchView('library')" class="btn-press px-3 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap border border-transparent">
+          知识点库
+        </button>
+      </nav>
+
+      <!-- Progress Summary -->
+      <div class="hidden sm:flex items-center gap-3 text-xs shrink-0">
+        <div class="flex flex-col items-end">
+          <span class="text-[var(--muted-foreground)]">已掌握核心卡</span>
+          <span id="header-progress-text" class="font-semibold tabular-nums">0 / 0</span>
+        </div>
+        <div class="w-16 h-2 rounded-full bg-[var(--border)] overflow-hidden">
+          <div id="header-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: var(--success);"></div>
+        </div>
+        <button id="btn-theme-toggle" type="button" onclick="window.toggleSiteTheme()" class="btn-press px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--background)] text-xs text-[var(--muted-foreground)] hover:border-[var(--primary)]" title="切换明暗主题">主题</button>
+      </div>
+    </div>
+
+    <!-- Curriculum Filter Bar (Shown on Cards & Library) -->
+    <div id="curriculum-bar" class="border-t border-[var(--border)] bg-[var(--card)]">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+        <div class="flex items-center gap-1 pr-2 border-r border-[var(--border)] shrink-0">
+          <button id="book-all" type="button" onclick="app.setBookFilter('all')" class="btn-press px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] whitespace-nowrap">全部两册</button>
+          <button id="book-1" type="button" onclick="app.setBookFilter('b1')" class="btn-press px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] whitespace-nowrap">必修第一册</button>
+          <button id="book-2" type="button" onclick="app.setBookFilter('b2')" class="btn-press px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] whitespace-nowrap">必修第二册</button>
+        </div>
+        <div id="chapter-pills" class="flex items-center gap-1.5 shrink-0"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-4 sm:py-5">
+
+    <!-- ==================== VIEW 1: FLASHCARDS ==================== -->
+    <section id="view-cards" class="space-y-4">
+      <!-- Control Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 p-3 rounded-xl border border-[var(--border)] bg-[var(--card)]">
+        <div class="flex flex-wrap items-center gap-1.5" id="type-pills">
+          <span class="text-xs text-[var(--muted-foreground)] mr-1">卡型</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+            组卡数量
+            <select id="deck-size" class="px-2 py-1 rounded-lg border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] text-xs outline-none">
+              <option value="5">5 张速练</option>
+              <option value="8" selected>8 张精选</option>
+              <option value="12">12 张强化</option>
+              <option value="1">单张随机</option>
+            </select>
+          </label>
+          <button id="btn-generate-deck" type="button" onclick="app.generateDeck()" class="btn-press inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold" style="background: var(--primary); color: var(--primary-foreground);">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 2v6h-6"></path><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path>
+              <path d="M3 22v-6h6"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path>
+            </svg>
+            按教材随机生成
+          </button>
+          <button id="btn-instant-calc" type="button" onclick="app.drawRandomCalcCard()" class="btn-press inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]">
+            <span>新计算题</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Split Stage: Flashcard (left) + Live Linked Lab Preview (right) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+        <!-- Left: Flashcard Column -->
+        <div class="lg:col-span-7 space-y-3 min-w-0">
+          <!-- Deck Index & Progress Bar -->
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="deck-counter" class="font-semibold tabular-nums">第 1 / 8 张</span>
+              <span id="deck-source-badge" class="tag-chip px-2 py-0.5 rounded-md truncate">沪科技版</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button id="btn-bookmark" type="button" onclick="app.toggleBookmark()" class="btn-press px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs flex items-center gap-1" title="收藏此卡">
+                <span id="bookmark-icon">☆</span>
+                <span class="hidden sm:inline">收藏</span>
+              </button>
+              <button id="btn-show-hint" type="button" onclick="app.toggleHint()" class="btn-press px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs">
+                提示
+              </button>
+              <button id="btn-flip-top" type="button" onclick="app.flipCard()" class="btn-press px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium">
+                翻面 / 讲解
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
+            <div id="deck-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 12%; background: var(--primary);"></div>
+          </div>
+
+          <!-- 3D Flashcard -->
+          <div class="card-scene">
+            <div id="flashcard-inner" class="card-inner">
+              <!-- Front Face -->
+              <article id="card-front" class="card-face card-face-front rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 shadow-sm min-h-[340px] flex flex-col justify-between gap-5">
+                <div class="space-y-4">
+                  <!-- Card Metadata -->
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span id="card-chapter-tag" class="px-2 py-0.5 rounded-md text-xs font-medium" style="background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary);"></span>
+                      <span id="card-type-tag" class="tag-chip px-2 py-0.5 rounded-md text-xs"></span>
+                      <span id="card-dynamic-tag" class="hidden px-2 py-0.5 rounded-md text-xs font-medium" style="background: color-mix(in srgb, var(--chart-2) 15%, transparent); color: var(--chart-2);">动态随机出题</span>
+                    </div>
+                    <span id="card-status-tag" class="hidden px-2 py-0.5 rounded-md text-xs font-medium"></span>
+                  </div>
+
+                  <!-- Question Title -->
+                  <div class="space-y-2.5">
+                    <h2 id="card-title" class="text-base sm:text-lg font-bold leading-snug"></h2>
+                    <div id="card-question" class="text-sm sm:text-[15px] leading-relaxed text-[var(--foreground)] space-y-2"></div>
+                  </div>
+
+                  <!-- Optional Embedded SVG Diagram for Concept Card -->
+                  <div id="card-diagram" class="hidden rounded-xl border border-[var(--border)] bg-[var(--content)] p-3 flex justify-center overflow-x-auto"></div>
+
+                  <!-- Optional Interactive MCQ / Numeric Check for Generated Cards -->
+                  <div id="card-quiz-area" class="hidden space-y-2.5 pt-1">
+                    <p class="text-xs font-medium text-[var(--muted-foreground)]">先试着作答（点击选项即时验算）：</p>
+                    <div id="card-mcq-options" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                    <p id="card-quiz-feedback" class="hidden text-xs font-medium px-3 py-2 rounded-lg"></p>
+                  </div>
+
+                  <!-- Collapsible Hint -->
+                  <div id="card-hint-box" class="hidden rounded-xl p-3 text-xs leading-relaxed border border-[var(--border)] soft-panel">
+                    <span class="font-semibold text-[var(--primary)]">解题提示：</span>
+                    <span id="card-hint-text"></span>
+                  </div>
+                </div>
+
+                <!-- Front Footer -->
+                <div class="pt-3 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs text-[var(--muted-foreground)]">点击下方按钮或按 <kbd class="px-1.5 py-0.5 rounded border border-[var(--border)] bg-[var(--background)] font-mono text-[11px]">空格</kbd> 查看完整讲解</span>
+                  <button type="button" onclick="app.flipCard()" class="btn-press px-4 py-2 rounded-xl text-xs font-semibold" style="background: var(--primary); color: var(--primary-foreground);">
+                    查看答案与详细讲解 →
+                  </button>
+                </div>
+              </article>
+
+              <!-- Back Face -->
+              <article id="card-back" class="card-face card-face-back rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 shadow-sm min-h-[340px] flex flex-col justify-between gap-4">
+                <div class="space-y-4">
+                  <!-- Back Header -->
+                  <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--border)]">
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-md text-xs font-semibold" style="background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success);">答案与解析</span>
+                      <span id="back-chapter-tag" class="text-xs text-[var(--muted-foreground)]"></span>
+                    </div>
+                    <button type="button" onclick="app.flipCard()" class="btn-press text-xs text-[var(--link)] font-medium hover:underline">
+                      ← 返回题目
+                    </button>
+                  </div>
+
+                  <!-- Direct Answer -->
+                  <div class="space-y-1.5">
+                    <div class="text-xs font-medium text-[var(--muted-foreground)]">核心结论</div>
+                    <div id="back-answer" class="text-sm sm:text-[15px] font-semibold leading-relaxed"></div>
+                  </div>
+
+                  <!-- Formula Callout -->
+                  <div id="back-formula-box" class="hidden formula-band rounded-xl px-4 py-3 space-y-1">
+                    <div class="text-xs font-medium text-[var(--primary)]">核心公式与量纲</div>
+                    <div id="back-formula" class="text-base sm:text-lg font-medium math leading-relaxed"></div>
+                  </div>
+
+                  <!-- Step-by-step Explanation -->
+                  <div class="space-y-2">
+                    <div class="text-xs font-medium text-[var(--muted-foreground)]">分步讲解与物理图景</div>
+                    <ol id="back-steps" class="space-y-2 text-xs sm:text-sm leading-relaxed list-none p-0 m-0"></ol>
+                  </div>
+
+                  <!-- Shanghai Exam Pitfall Box -->
+                  <div id="back-pitfall-box" class="hidden mistake-box rounded-xl p-3.5 text-xs leading-relaxed">
+                    <div class="font-semibold mb-1" style="color: var(--warning);">⚠ 上海高一易错与考点提示</div>
+                    <div id="back-pitfall"></div>
+                  </div>
+
+                  <!-- Linked Lab Callout -->
+                  <div class="rounded-xl border border-[var(--border)] soft-panel p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="text-xs">
+                      <span class="font-semibold">联动实验：</span>
+                      <span id="back-lab-name" class="text-[var(--muted-foreground)]"></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button type="button" onclick="app.syncCurrentCardToLab(false)" class="btn-press px-2.5 py-1 rounded-lg text-xs border border-[var(--border)] bg-[var(--card)] hover:border-[var(--primary)] lg:inline-flex hidden">
+                        载入右侧演示
+                      </button>
+                      <button type="button" onclick="app.syncCurrentCardToLab(true)" class="btn-press px-3 py-1 rounded-lg text-xs font-semibold" style="background: var(--primary); color: var(--primary-foreground);">
+                        进入完整实验讲解
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Back Footer Mastery Rating -->
+                <div class="pt-3 border-t border-[var(--border)] space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs text-[var(--muted-foreground)]">记录你的掌握度（快捷键 <kbd class="px-1 rounded border border-[var(--border)] font-mono text-[11px]">1</kbd> <kbd class="px-1 rounded border border-[var(--border)] font-mono text-[11px]">2</kbd> <kbd class="px-1 rounded border border-[var(--border)] font-mono text-[11px]">3</kbd>）</span>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" onclick="app.rateCard('unsure')" class="btn-press px-3 py-1.5 rounded-lg text-xs font-medium status-pill-unsure">不会</button>
+                      <button type="button" onclick="app.rateCard('review')" class="btn-press px-3 py-1.5 rounded-lg text-xs font-medium status-pill-review">模糊</button>
+                      <button type="button" onclick="app.rateCard('mastered')" class="btn-press px-3 py-1.5 rounded-lg text-xs font-medium status-pill-mastered">已掌握</button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Navigation Controls & Deck Strip -->
+          <div class="flex items-center justify-between gap-2">
+            <button id="btn-prev-card" type="button" onclick="app.prevCard()" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-medium flex items-center gap-1 disabled:opacity-40">
+              ← 上一张
+            </button>
+            <div id="deck-dots" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-1"></div>
+            <button id="btn-next-card" type="button" onclick="app.nextCard()" class="btn-press px-3.5 py-2 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-medium flex items-center gap-1 disabled:opacity-40">
+              下一张 →
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Synchronized Mini Interactive Lab Panel -->
+        <aside class="lg:col-span-5 rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden min-w-0">
+          <div class="px-4 py-3 border-b border-[var(--border)] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs text-[var(--muted-foreground)]">联动实验实时演示</div>
+              <h3 id="mini-lab-title" class="text-sm font-bold truncate">光电门测瞬时速度与打点纸带</h3>
+            </div>
+            <button type="button" onclick="app.syncCurrentCardToLab(true)" class="btn-press px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] shrink-0">
+              完整实验与讲解 ↗
+            </button>
+          </div>
+
+          <div class="p-3.5 space-y-3">
+            <div class="canvas-shell rounded-xl overflow-hidden relative">
+              <canvas id="mini-lab-canvas" class="w-full block" style="height: 250px;"></canvas>
+            </div>
+
+            <!-- Live mini controls -->
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <button id="mini-play-btn" type="button" onclick="labs.togglePlay()" class="btn-press px-3 py-1.5 rounded-lg text-xs font-semibold" style="background: var(--primary); color: var(--primary-foreground);">
+                  播放
+                </button>
+                <button type="button" onclick="labs.reset()" class="btn-press px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)]">
+                  重置
+                </button>
+                <button id="mini-slow-btn" type="button" onclick="labs.toggleSlow()" class="btn-press px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)]">
+                  慢放 0.4×
+                </button>
+              </div>
+              <span id="mini-lab-mode-chip" class="tag-chip px-2 py-0.5 rounded-md text-xs"></span>
+            </div>
+
+            <!-- Compact sliders mirrored dynamically -->
+            <div id="mini-lab-controls" class="space-y-2 pt-1"></div>
+
+            <!-- Live DIS Readouts -->
+            <div id="mini-lab-readouts" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1"></div>
+
+            <!-- Concise Observation Prompt -->
+            <div class="rounded-xl p-3 border border-[var(--border)] soft-panel text-xs leading-relaxed">
+              <span class="font-semibold text-[var(--primary)]">观察要点：</span>
+              <span id="mini-lab-tip" class="text-[var(--muted-foreground)]"></span>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: FULL EXPERIMENT LAB STUDIO ==================== -->
+    <section id="view-labs" class="hidden space-y-4">
+      <!-- Lab Selector Strip -->
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3">
+        <div class="flex items-center sm:flex-wrap gap-2 overflow-x-auto no-scrollbar" id="lab-selector-pills"></div>
+      </div>
+
+      <!-- Lab Stage -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Interactive Canvas & Controls -->
+        <div class="lg:col-span-8 space-y-3 min-w-0">
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] overflow-hidden">
+            <div class="px-4 py-3 border-b border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span id="full-lab-chapter" class="px-2 py-0.5 rounded-md text-xs font-medium" style="background: color-mix(in srgb, var(--primary) 12%, transparent); color: var(--primary);"></span>
+                  <span class="tag-chip px-2 py-0.5 rounded-md text-xs">DIS 实时仿真</span>
+                </div>
+                <h2 id="full-lab-title" class="text-base sm:text-lg font-bold mt-1"></h2>
+              </div>
+              <div id="full-lab-submodes" class="flex items-center gap-1 p-1 rounded-xl border border-[var(--border)] bg-[var(--background)]"></div>
+            </div>
+
+            <div class="p-3 sm:p-4 space-y-3">
+              <div class="canvas-shell rounded-xl overflow-hidden">
+                <canvas id="full-lab-canvas" class="w-full block" style="height: 360px;"></canvas>
+              </div>
+
+              <!-- Playback bar -->
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button id="full-play-btn" type="button" onclick="labs.togglePlay()" class="btn-press px-4 py-1.5 rounded-lg text-xs font-semibold" style="background: var(--primary); color: var(--primary-foreground);">
+                    暂停
+                  </button>
+                  <button type="button" onclick="labs.reset()" class="btn-press px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)]">
+                    重置实验
+                  </button>
+                  <button id="full-slow-btn" type="button" onclick="labs.toggleSlow()" class="btn-press px-3 py-1.5 rounded-lg text-xs border border-[var(--border)] bg-[var(--background)]">
+                    慢放 0.4×
+                  </button>
+                  <button id="full-action-btn" type="button" onclick="labs.triggerSpecial()" class="hidden btn-press px-3 py-1.5 rounded-lg text-xs font-semibold" style="background: var(--chart-2); color: var(--primary-foreground);">
+                  </button>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="labs.captureDataPoint()" class="btn-press px-3 py-1.5 rounded-lg text-xs font-semibold border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)]">
+                    + 采集当前数据
+                  </button>
+                  <button type="button" onclick="labs.clearDataPoints()" class="btn-press px-2.5 py-1.5 rounded-lg text-xs border border-[var(--border)] text-[var(--muted-foreground)]">
+                    清空表
+                  </button>
+                </div>
+              </div>
+
+              <!-- Sliders -->
+              <div id="full-lab-controls" class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl border border-[var(--border)] soft-panel"></div>
+
+              <!-- Live DIS Digital Readout Cards -->
+              <div id="full-lab-readouts" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Recorded Experimental Data Table -->
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-bold">实验数据记录表</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">调节上方参数并点击「+ 采集当前数据」，模拟上海 DIS 实验记录与控制变量验证</p>
+              </div>
+              <span id="data-count-badge" class="tag-chip px-2 py-0.5 rounded-md text-xs tabular-nums">0 组</span>
+            </div>
+            <div class="overflow-x-auto thin-scroll">
+              <table class="w-full text-xs text-left border-collapse">
+                <thead id="lab-data-thead" class="border-b border-[var(--border)] text-[var(--muted-foreground)]"></thead>
+                <tbody id="lab-data-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Complete Textbook Explanation & Procedure Panel -->
+        <aside class="lg:col-span-4 space-y-3 min-w-0">
+          <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 space-y-4">
+            <div>
+              <h3 class="text-sm font-bold">完整实验讲解与操作指引</h3>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">对照沪科技版教材实验要求 · 点击步骤可自动定位实验演示状态</p>
+            </div>
+
+            <div class="space-y-1">
+              <div class="text-xs font-semibold text-[var(--primary)]">一、实验目的</div>
+              <p id="doc-purpose" class="text-xs leading-relaxed text-[var(--foreground)]"></p>
+            </div>
+
+            <div class="space-y-1">
+              <div class="text-xs font-semibold text-[var(--primary)]">二、实验器材（传统 + DIS 对照）</div>
+              <p id="doc-apparatus" class="text-xs leading-relaxed text-[var(--foreground)]"></p>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-xs font-semibold text-[var(--primary)]">三、核心原理与公式</div>
+              <div id="doc-principle" class="formula-band rounded-xl p-3 text-xs sm:text-[13px] leading-relaxed"></div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-xs font-semibold text-[var(--primary)]">四、分步操作演示（点击体验）</div>
+              <div id="doc-steps" class="space-y-1.5"></div>
+            </div>
+
+            <div class="mistake-box rounded-xl p-3 space-y-1">
+              <div class="text-xs font-semibold" style="color: var(--warning);">五、误差分析与上海高考考点</div>
+              <ul id="doc-errors" class="text-xs leading-relaxed space-y-1 list-disc pl-4 m-0"></ul>
+            </div>
+
+            <button type="button" onclick="app.drawCardsForCurrentLab()" class="btn-press w-full py-2 rounded-xl text-xs font-semibold" style="background: var(--primary); color: var(--primary-foreground);">
+              随机生成本章配套练习卡片 →
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: KNOWLEDGE LIBRARY ==================== -->
+    <section id="view-library" class="hidden space-y-4">
+      <div class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 flex-1 min-w-[200px]">
+          <input id="lib-search" type="search" oninput="app.renderLibrary()" placeholder="搜索知识点、公式、实验或易错点（如：光电门、平抛、胡克、变轨）" class="w-full sm:max-w-sm px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs outline-none focus:border-[var(--primary)]" />
+          <select id="lib-status-filter" onchange="app.renderLibrary()" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs outline-none">
+            <option value="all">全部掌握状态</option>
+            <option value="bookmarked">仅看收藏</option>
+            <option value="unsure">不会</option>
+            <option value="review">模糊</option>
+            <option value="mastered">已掌握</option>
+            <option value="new">未练习</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="lib-count" class="text-xs text-[var(--muted-foreground)] tabular-nums"></span>
+          <button id="btn-reset-progress" type="button" onclick="app.resetAllProgress()" class="btn-press px-2.5 py-1.5 rounded-lg border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:border-[var(--error)] hover:text-[var(--error)]">
+            重置进度
+          </button>
+        </div>
+      </div>
+
+      <div id="lib-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+    </section>
+
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // ==================== 1. CURRICULUM (上海沪科技版 必修一 & 必修二) ====================
+    const CHAPTERS = [
+      { id: 'c1', book: 'b1', num: '一', title: '运动的描述', short: '1. 运动描述', labId: 'lab1', exam: '质点 · 光电门 · 加速度' },
+      { id: 'c2', book: 'b1', num: '二', title: '匀变速直线运动', short: '2. 匀变速', labId: 'lab2', exam: '公式 · 自由落体 · v-t图像' },
+      { id: 'c3', book: 'b1', num: '三', title: '相互作用与力的平衡', short: '3. 力与平衡', labId: 'lab3', exam: '胡克 · 摩擦 · 平行四边形' },
+      { id: 'c4', book: 'b1', num: '四', title: '牛顿运动定律', short: '4. 牛顿定律', labId: 'lab4', exam: 'F=ma · DIS探究 · 超失重' },
+      { id: 'c5', book: 'b2', num: '五', title: '曲线运动', short: '5. 曲线运动', labId: 'lab5', exam: '平抛 · 圆周 · 向心力' },
+      { id: 'c6', book: 'b2', num: '六', title: '万有引力定律', short: '6. 万有引力', labId: 'lab6', exam: '开普勒 · 宇宙速度 · 变轨' },
+      { id: 'c7', book: 'b2', num: '七', title: '机械能守恒定律', short: '7. 机械能', labId: 'lab7', exam: '功和功率 · 动能定理 · 守恒' },
+      { id: 'c8', book: 'b2', num: '八', title: '牛顿力学的局限与相对论初步', short: '8. 相对论', labId: 'lab8', exam: '适用范围 · 钟慢尺缩 · E=mc²' }
+    ];
+
+    const CARD_TYPES = [
+      { id: 'all', label: '全部' },
+      { id: 'concept', label: '核心概念' },
+      { id: 'experiment', label: '实验探究' },
+      { id: 'formula', label: '公式推导' },
+      { id: 'pitfall', label: '易错辨析' },
+      { id: 'calc', label: '动态计算' }
+    ];
+
+    const chMap = Object.fromEntries(CHAPTERS.map(c => [c.id, c]));
+    const typeLabel = id => (CARD_TYPES.find(t => t.id === id) || {}).label || id;
+
+    // ==================== 2. BASE AUTHORED CARDS (上海沪科技版高一全覆盖) ====================
+    const BASE_CARDS = [
+      // --- Chapter 1 ---
+      {
+        id: 'c1-1', ch: 'c1', type: 'concept',
+        title: '什么时候可以把物体看作“质点”？',
+        question: '同一列复兴号高铁：① 研究它从上海虹桥到北京南站的运行时间；② 研究它完全通过南京长江大桥的时间。两种情况下它都能看成质点吗？',
+        hint: '判断标准不是物体“本身大不大”，而是它的大小和形状对所研究问题的影响能否忽略。',
+        answer: '① 可以看作质点；② 不能看作质点。',
+        formula: '理想化物理模型：只保留质量，忽略大小和形状',
+        steps: [
+          '从上海到北京距离约 1300 km，列车长约 400 m，长度占比极小，对总运行时间的影响可忽略，因此①可视为质点。',
+          '过桥问题中，列车行驶的总路程为“桥长 + 车长”，车长是决定通过时间的关键量，不能忽略，因此②不能视为质点。',
+          '延伸：转动的地球在研究公转时可视为质点，研究自转与昼夜交替时不能视为质点。'
+        ],
+        pitfall: '切忌凭直觉说“体积小的物体（如乒乓球、电子）一定能看成质点”。研究乒乓球旋球、自转时同样不能看成质点！',
+        labId: 'lab1', labPreset: { d: 0.04, v0: 0.6, a: 0.5 }
+      },
+      {
+        id: 'c1-2', ch: 'c1', type: 'experiment',
+        title: 'DIS 光电门如何测“瞬时速度”？',
+        question: '在上海高中物理 DIS 实验中，为什么把窄挡光片装在小车上通过光电门，就能用 <i>v</i> = <i>d</i> / Δ<i>t</i> 表示瞬时速度？挡光片选 1 cm 还是 8 cm 更准确？',
+        hint: '回顾瞬时速度的极限定义：时间间隔越短，平均速度越接近该时刻的瞬时速度。',
+        answer: '选 1 cm 更准确。当挡光片极窄时，通过光电门的时间 Δ<i>t</i> 极短，这段极小位移内的平均速度 <i>d</i>/Δ<i>t</i> 近似等于小车经过光电门时的瞬时速度。',
+        formula: '<i>v</i> = lim<sub>Δ<i>t</i>→0</sub> <span class="frac"><span>Δ<i>x</i></span><span>Δ<i>t</i></span></span> ≈ <span class="frac"><span><i>d</i></span><span>Δ<i>t</i></span></span>（单位：m/s）',
+        steps: [
+          '光电门内置红外发射与接收器，挡光片开始遮挡时开始计时，完全离开时停止计时，精确测出遮光时间 Δ<i>t</i>。',
+          '若小车做匀加速运动，挡光片宽度越宽（如 8 cm），测出的实际上是挡光片“中间时刻”的速度，会偏大于前沿刚到达光电门时的瞬时速度。',
+          '可以在右侧或实验工坊把遮光片宽度从 8 cm 拖到 1 cm，直观比较测量值 <i>v</i><sub>测</sub> 与真实瞬时速度 <i>v</i><sub>真</sub> 的误差变化！'
+        ],
+        pitfall: '易错点：挡光片“越窄越准”，但若窄到接近传感器响应极限或无法稳定触发红外光束，反而会引入计时误差。',
+        labId: 'lab1', labPreset: { d: 0.01, v0: 0.4, a: 1.2 }
+      },
+      {
+        id: 'c1-3', ch: 'c1', type: 'pitfall',
+        title: '速度大、速度变化大、加速度大，三者有必然联系吗？',
+        question: '判断对错：① 高铁以 350 km/h 匀速行驶，它的加速度很大；② 汽车启动瞬间速度为 0，但加速度可以不为 0；③ 加速度减小，物体一定在做减速运动。',
+        hint: '抓住加速度的本质：加速度是速度的“变化率”，不是速度本身，也不看数值大小，而看 <i>a</i> 与 <i>v</i> 是否同向。',
+        answer: '① 错；② 对；③ 错。',
+        formula: '<span class="vec"><i>a</i></span> = <span class="frac"><span>Δ<span class="vec"><i>v</i></span></span><span>Δ<i>t</i></span></span> = <span class="frac"><span><span class="vec"><i>v</i></span><sub><i>t</i></sub> − <span class="vec"><i>v</i></span><sub>0</sub></span><span>Δ<i>t</i></span></span>（矢量，方向与 Δ<span class="vec"><i>v</i></span> 相同）',
+        steps: [
+          '① 匀速行驶时 Δ<i>v</i> = 0，无论速度多大，加速度 <i>a</i> = 0。',
+          '② 火箭点火或汽车刚起步瞬间 <i>v</i> = 0，但速度即将迅速增加（Δ<i>v</i>/Δ<i>t</i> ≠ 0），加速度不为零。',
+          '③ 当加速度方向与速度方向相同时，即使 <i>a</i> 的数值在减小，速度依然在增大（只是增大得变慢了）。'
+        ],
+        pitfall: '加速还是减速只看“<i>a</i> 与 <i>v</i> 同向还是反向”，绝对不能只看 <i>a</i> 的正负号！如果规定向左为正，<i>v</i> = −5 m/s、<i>a</i> = −2 m/s² 仍是加速运动。',
+        labId: 'lab1', labPreset: { d: 0.02, v0: 0.1, a: 2.0 }
+      },
+      {
+        id: 'c1-4', ch: 'c1', type: 'concept',
+        title: '路程与位移、平均速度与平均速率',
+        question: '一名同学在标准 400 m 跑道上跑了完整的一圈，耗时 80 s。求他的位移、路程、平均速度和平均速率。',
+        hint: '位移看“初末位置”，路程看“轨迹总长”。',
+        answer: '位移为 0，路程为 400 m；平均速度为 0 m/s，平均速率为 5 m/s。',
+        formula: '平均速度 <span class="vec"><i>v</i></span><sub>avg</sub> = <span class="frac"><span>Δ<span class="vec"><i>x</i></span></span><span>Δ<i>t</i></span></span>　|　平均速率 = <span class="frac"><span><i>s</i><sub>路程</sub></span><span>Δ<i>t</i></span></span>',
+        steps: [
+          '跑完一圈回到出发点，初末位置重合，所以位移 Δ<i>x</i> = 0 m；轨迹长度（路程）<i>s</i> = 400 m。',
+          '平均速度 = 位移 / 时间 = 0 / 80 = 0 m/s。',
+          '平均速率 = 路程 / 时间 = 400 / 80 = 5 m/s。'
+        ],
+        pitfall: '只有在“单向直线运动”中，位移的大小才等于路程，此时平均速度的大小才等于平均速率；任何折返运动都不相等。',
+        labId: 'lab1', labPreset: { d: 0.03, v0: 1.0, a: 0.0 }
+      },
+
+      // --- Chapter 2 ---
+      {
+        id: 'c2-1', ch: 'c2', type: 'formula',
+        title: '匀变速直线运动“知三求二”四大核心公式',
+        question: '物体以初速度 <i>v</i><sub>0</sub> 做加速度为 <i>a</i> 的匀变速直线运动，请写出速度-时间、位移-时间、速度-位移以及平均速度推论。',
+        hint: '先选定正方向（常取 <i>v</i><sub>0</sub> 方向为正），再根据题干“缺哪个量”选不含该量的公式。',
+        answer: '分别对应缺 <i>x</i>、缺 <i>v</i><sub><i>t</i></sub>、缺 <i>t</i> 和缺 <i>a</i> 的四个黄金公式。',
+        formula: '<i>v</i><sub><i>t</i></sub> = <i>v</i><sub>0</sub> + <i>at</i>；　<i>x</i> = <i>v</i><sub>0</sub><i>t</i> + <span class="frac"><span>1</span><span>2</span></span><i>at</i><sup>2</sup>；　<i>v</i><sub><i>t</i></sub><sup>2</sup> − <i>v</i><sub>0</sub><sup>2</sup> = 2<i>ax</i>；　<i>x</i> = <span class="frac"><span><i>v</i><sub>0</sub>+<i>v</i><sub><i>t</i></sub></span><span>2</span></span><i>t</i>',
+        steps: [
+          '题干不涉及位移 <i>x</i> → 用速度公式 <i>v</i><sub><i>t</i></sub> = <i>v</i><sub>0</sub> + <i>at</i>。',
+          '题干不涉及末速度 <i>v</i><sub><i>t</i></sub> → 用位移公式 <i>x</i> = <i>v</i><sub>0</sub><i>t</i> + ½<i>at</i>²。',
+          '题干不涉及时间 <i>t</i> → 用速度位移关系 <i>v</i><sub><i>t</i></sub>² − <i>v</i><sub>0</sub>² = 2<i>ax</i>（特别适合刹车/自由落体）。',
+          '重要推论：某段时间内的平均速度等于该段“中间时刻”的瞬时速度 <i>v</i><sub><i>t</i>/2</sub> = (<i>v</i><sub>0</sub> + <i>v</i><sub><i>t</i></sub>)/2。'
+        ],
+        pitfall: '汽车刹车问题必须先算“停下来需要的时间” <i>t</i><sub>停</sub> = <i>v</i><sub>0</sub> / |<i>a</i>|！若题目问的时间 <i>t</i> &gt; <i>t</i><sub>停</sub>，汽车早已静止，不能直接代公式算倒车位移！',
+        labId: 'lab2', labPreset: { mode: 'kinematics', v0: 12, a: -3, g: 9.8 }
+      },
+      {
+        id: 'c2-2', ch: 'c2', type: 'experiment',
+        title: '打点计时器 / DIS 纸带求加速度 Δ<i>x</i> = <i>aT</i>²',
+        question: '在研究匀变速直线运动实验中，为什么常用“逐差法” <i>a</i> = [(<i>x</i><sub>4</sub>+<i>x</i><sub>5</sub>+<i>x</i><sub>6</sub>) − (<i>x</i><sub>1</sub>+<i>x</i><sub>2</sub>+<i>x</i><sub>3</sub>)] / (9<i>T</i>²) 而非只用相邻两段 <i>x</i><sub>2</sub> − <i>x</i><sub>1</sub>？',
+        hint: '考虑如果只用 <i>x</i><sub>6</sub> − <i>x</i><sub>1</sub>，中间各段测量数据会不会被浪费？',
+        answer: '逐差法能充分利用所有 6 段位移的测量数据，显著减小随机读数误差（偶然误差）。',
+        formula: 'Δ<i>x</i> = <i>aT</i><sup>2</sup>　|　<i>v</i><sub><i>n</i></sub> = <span class="frac"><span><i>x</i><sub><i>n</i></sub> + <i>x</i><sub><i>n</i>+1</sub></span><span>2<i>T</i></span></span>　|　<i>a</i> = <span class="frac"><span>(<i>x</i><sub>4</sub>+<i>x</i><sub>5</sub>+<i>x</i><sub>6</sub>)−(<i>x</i><sub>1</sub>+<i>x</i><sub>2</sub>+<i>x</i><sub>3</sub>)</span><span>9<i>T</i><sup>2</sup></span></span>',
+        steps: [
+          '因为匀变速运动中 <i>x</i><sub>4</sub> − <i>x</i><sub>1</sub> = 3<i>aT</i>²，<i>x</i><sub>5</sub> − <i>x</i><sub>2</sub> = 3<i>aT</i>²，<i>x</i><sub>6</sub> − <i>x</i><sub>3</sub> = 3<i>aT</i>²。',
+          '三式相加再除以 3 取平均，就得到逐差法公式，所有测得的位移段都参与了计算。',
+          '纸带某计数点的瞬时速度，等于它前后两段位移的平均速度：<i>v</i><sub><i>n</i></sub> = (<i>x</i><sub><i>n</i></sub> + <i>x</i><sub><i>n</i>+1</sub>)/(2<i>T</i>)。'
+        ],
+        pitfall: '上海 50 Hz 交流电打点周期是 0.02 s；若题干说“每隔 4 个点取一个计数点”（即每 5 个点取一个），则相邻计数点时间间隔 <i>T</i> = 5 × 0.02 s = 0.1 s，千万别代成 0.08 s！',
+        labId: 'lab2', labPreset: { mode: 'kinematics', v0: 2, a: 3, g: 9.8 }
+      },
+      {
+        id: 'c2-3', ch: 'c2', type: 'concept',
+        title: '<i>x</i>-<i>t</i> 图像与 <i>v</i>-<i>t</i> 图像的核心区别',
+        question: '两条图线在坐标系中相交了：① 在 <i>x</i>-<i>t</i> 图中交点意味着什么？② 在 <i>v</i>-<i>t</i> 图中交点意味着什么？',
+        hint: '读图先看坐标轴！交点永远表示“该时刻纵坐标相同”。',
+        answer: '① <i>x</i>-<i>t</i> 图交点表示两物体此时“相遇”（位置相同）；② <i>v</i>-<i>t</i> 图交点表示此时“速度相同”（常是追及问题中距离最大或最小的临界时刻！）。',
+        formula: '<i>x</i>-<i>t</i> 图斜率 = 速度 <i>v</i>　|　<i>v</i>-<i>t</i> 图斜率 = 加速度 <i>a</i>，图线与 <i>t</i> 轴围成的面积 = 位移 <i>x</i>',
+        steps: [
+          '看清轴标题：横轴都是时间 <i>t</i>，纵轴分别是位置 <i>x</i> 或速度 <i>v</i>。',
+          '斜率物理意义不同：<i>x</i>-<i>t</i> 倾斜直线是匀速直线运动，<i>v</i>-<i>t</i> 倾斜直线是匀变速直线运动。',
+          '<i>v</i>-<i>t</i> 图中 <i>t</i> 轴上方的面积表示正方向位移，下方表示负方向位移，总位移取“代数和”，总路程取“绝对值之和”。'
+        ],
+        pitfall: '<i>x</i>-<i>t</i> 和 <i>v</i>-<i>t</i> 图都“只能描述直线运动”，图线弯曲绝对不代表物体做曲线运动！',
+        diagram: `<svg viewBox="0 0 360 120" class="w-full max-w-[360px] h-auto" style="color: var(--foreground);">
+          <g font-size="11" fill="currentColor">
+            <!-- x-t graph -->
+            <line x1="28" y1="95" x2="155" y2="95" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="28" y1="95" x2="28" y2="15" stroke="currentColor" stroke-width="1.4"/>
+            <text x="158" y="99">t</text><text x="18" y="16">x</text>
+            <line x1="28" y1="80" x2="145" y2="25" stroke="var(--chart-1)" stroke-width="2.2"/>
+            <line x1="28" y1="35" x2="145" y2="78" stroke="var(--chart-2)" stroke-width="2.2"/>
+            <circle cx="88" cy="54" r="4" fill="var(--primary)"/>
+            <text x="64" y="113" fill="var(--muted-foreground)">x-t 交点 = 相遇</text>
+            <!-- v-t graph -->
+            <line x1="208" y1="95" x2="335" y2="95" stroke="currentColor" stroke-width="1.4"/>
+            <line x1="208" y1="95" x2="208" y2="15" stroke="currentColor" stroke-width="1.4"/>
+            <text x="338" y="99">t</text><text x="198" y="16">v</text>
+            <polygon points="208,95 208,78 320,25 320,95" fill="var(--chart-1)" opacity="0.16"/>
+            <line x1="208" y1="78" x2="320" y2="25" stroke="var(--chart-1)" stroke-width="2.2"/>
+            <line x1="208" y1="32" x2="320" y2="75" stroke="var(--chart-2)" stroke-width="2.2"/>
+            <circle cx="268" cy="52" r="4" fill="var(--primary)"/>
+            <text x="224" y="113" fill="var(--muted-foreground)">v-t 交点 = 共速</text>
+          </g>
+        </svg>`,
+        labId: 'lab2', labPreset: { mode: 'kinematics', v0: 4, a: 2.5, g: 9.8 }
+      },
+      {
+        id: 'c2-4', ch: 'c2', type: 'concept',
+        title: '自由落体运动的伽利略逻辑与比例规律',
+        question: '为什么在真空玻璃管（牛顿管）里，羽毛和铁片同时释放会同时落地？自由落体第 1 s、第 2 s、第 3 s 内的位移比是多少？',
+        hint: '自由落体是初速度为 0、只受重力作用（<i>a</i> = <i>g</i>）的匀加速直线运动。',
+        answer: '因为两者加速度相同（均为 <i>g</i> ≈ 9.8 m/s²），与质量无关；连续相等时间内的位移之比为 1 : 3 : 5。',
+        formula: '<i>v</i> = <i>gt</i>；　<i>h</i> = <span class="frac"><span>1</span><span>2</span></span><i>gt</i><sup>2</sup>；　<i>v</i><sup>2</sup> = 2<i>gh</i>',
+        steps: [
+          '平时羽毛落得慢是因为空气阻力相对于羽毛的重力占比很大，并非“重物天生落得快”。',
+          '第 1 s、前 2 s、前 3 s 的总位移之比为 1² : 2² : 3² = 1 : 4 : 9。',
+          '相邻各秒内的位移差值分别为 1 : (4−1) : (9−4) = 1 : 3 : 5，且 Δ<i>h</i> = <i>gT</i>²。'
+        ],
+        pitfall: '上海物理计算中要仔细看题干要求取 <i>g</i> = 9.8 m/s² 还是 <i>g</i> = 10 m/s²！实验题通常用 9.8 m/s²。',
+        labId: 'lab2', labPreset: { mode: 'freefall', v0: 0, a: 9.8, g: 9.8 }
+      },
+
+      // --- Chapter 3 ---
+      {
+        id: 'c3-1', ch: 'c3', type: 'experiment',
+        title: '探究弹簧形变量与弹力关系（胡克定律）',
+        question: '做“探究弹簧弹力与形变量关系”实验时，以弹簧总长度 <i>l</i> 为横轴、弹力 <i>F</i> 为纵轴作图，图线的斜率和横轴截距分别代表什么？',
+        hint: '把胡克定律 <i>F</i> = <i>kx</i> 写成 <i>F</i> = <i>k</i>(<i>l</i> − <i>l</i><sub>0</sub>) 的一次函数形式。',
+        answer: '斜率等于弹簧的劲度系数 <i>k</i>；横轴截距等于弹簧的原长 <i>l</i><sub>0</sub>。',
+        formula: '<i>F</i> = <i>kx</i> = <i>k</i>(<i>l</i> − <i>l</i><sub>0</sub>)（<i>k</i> 单位：N/m，仅在弹性限度内成立）',
+        steps: [
+          '注意 <i>x</i> 是弹簧的“形变量”（伸长量或压缩量），即 <i>l</i> − <i>l</i><sub>0</sub>，而不是弹簧总长度 <i>l</i>。',
+          '若竖直悬挂弹簧测原长 <i>l</i><sub>0</sub>，图线过横轴正半轴点 (<i>l</i><sub>0</sub>, 0)；若弹簧自身重力不可忽略，挂钩码后图线可能出现微小的负纵截距或偏离原点。',
+          '当拉力超过弹性限度后，<i>F</i>-<i>x</i> 图线不再保持直线，发生永久塑性形变。'
+        ],
+        pitfall: '计算题最易错：看到“弹簧长 20 cm 时弹力 10 N”直接算 <i>k</i> = 10/0.2 = 50 N/m！忘了先减原长 <i>l</i><sub>0</sub>！',
+        labId: 'lab3', labPreset: { mode: 'incline', alpha: 28, mu: 0.45, f1: 6, f2: 5, theta: 60 }
+      },
+      {
+        id: 'c3-2', ch: 'c3', type: 'pitfall',
+        title: '静摩擦力与滑动摩擦力的核心辨析',
+        question: '木块放在水平粗糙桌面上，重 20 N，最大静摩擦力 <i>f</i><sub>max</sub> = 6 N，动摩擦因数 <i>μ</i> = 0.25。用水平推力 <i>F</i> 分别取 4 N 和 8 N 推它，摩擦力各多大？',
+        hint: '永远先判断木块“动没动”！没动用平衡求静摩擦，动了才用 <i>f</i> = <i>μN</i>。',
+        answer: '<i>F</i> = 4 N 时静摩擦力为 4 N；<i>F</i> = 8 N 时木块滑动，滑动摩擦力为 5 N。',
+        formula: '静摩擦：0 ≤ <i>f</i><sub>s</sub> ≤ <i>f</i><sub>max</sub>（被动力）　|　滑动摩擦：<i>f</i><sub>k</sub> = <i>μN</i>',
+        steps: [
+          '<i>F</i> = 4 N &lt; <i>f</i><sub>max</sub> = 6 N，木块静止，水平方向二力平衡，故静摩擦力 <i>f</i><sub>s</sub> = 4 N（不是 6 N，也不是 <i>μmg</i> = 5 N！）。',
+          '<i>F</i> = 8 N &gt; 6 N，木块开始向右滑动，此时改用滑动摩擦公式：<i>f</i><sub>k</sub> = <i>μN</i> = 0.25 × 20 = 5 N。',
+          '注意正压力 <i>N</i> 不一定等于重力 <i>mg</i>，例如斜面上 <i>N</i> = <i>mg</i>cos<i>α</i>。'
+        ],
+        pitfall: '“摩擦力一定是阻力”是错的！传送带送货、人走路蹬地，静摩擦力甚至可以是动力；判断方向只看“阻碍相对运动（或相对运动趋势）”。',
+        labId: 'lab3', labPreset: { mode: 'incline', alpha: 22, mu: 0.48, f1: 6, f2: 5, theta: 60 }
+      },
+      {
+        id: 'c3-3', ch: 'c3', type: 'experiment',
+        title: '探究两个互成角度的力的合成规律',
+        question: '实验中使用两只弹簧测力计拉橡皮筋与用一只弹簧测力计拉橡皮筋，为什么要把橡皮筋结点 <i>O</i> 拉到“同一位置”？这体现了什么物理思想？',
+        hint: '如果结点位置不同，两次拉力的作用效果（橡皮筋形变的大小和方向）就不同了。',
+        answer: '保证两次拉力的作用效果完全相同，体现了“等效替代”的物理思想方法。',
+        formula: '合力范围：|<i>F</i><sub>1</sub> − <i>F</i><sub>2</sub>| ≤ <i>F</i><sub>合</sub> ≤ <i>F</i><sub>1</sub> + <i>F</i><sub>2</sub>；　<i>F</i> = <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body"><i>F</i><sub>1</sub><sup>2</sup> + <i>F</i><sub>2</sub><sup>2</sup> + 2<i>F</i><sub>1</sub><i>F</i><sub>2</sub>cos<i>θ</i></span></span>',
+        steps: [
+          '分别记录分力 <i>F</i><sub>1</sub>、<i>F</i><sub>2</sub> 的大小和方向，用同一标度作出力的图示，以它们为邻边作平行四边形，对角线为“理论合力” <i>F</i>。',
+          '再用一只弹簧测力计将结点拉回原 <i>O</i> 点，记录“实际合力” <i>F</i>′（方向一定沿橡皮筋拉伸方向）。',
+          '比较 <i>F</i> 与 <i>F</i>′ 在误差允许范围内是否大小相等、方向一致。'
+        ],
+        pitfall: '实验读图必考：哪个力“一定沿着橡皮筋方向（<i>AO</i> 方向）”？答案是一只测力计拉时的实际测量值 <i>F</i>′，而不是平行四边形对角线 <i>F</i>！',
+        labId: 'lab3', labPreset: { mode: 'vector', f1: 7, f2: 5, theta: 60, alpha: 25, mu: 0.45 }
+      },
+
+      // --- Chapter 4 ---
+      {
+        id: 'c4-1', ch: 'c4', type: 'concept',
+        title: '牛顿第一定律与“惯性”的正确理解',
+        question: '下列关于惯性的说法哪个正确？① 汽车速度越快越难刹停，说明速度越大惯性越大；② 失重太空站里的宇航员没有惯性；③ 惯性是物体保持原运动状态的性质，不是一种力。',
+        hint: '惯性的大小唯一决定于哪个物理量？',
+        answer: '③ 正确，① 和 ② 都错。',
+        formula: '牛顿第一定律（惯性定律）：Σ<span class="vec"><i>F</i></span> = 0 ⇒ 保持静止或匀速直线运动',
+        steps: [
+          '惯性大小“只与物体的质量有关”，质量越大，运动状态越难改变，惯性越大。',
+          '① 高速车难刹停是因为速度变化量大、需要更长制动时间/距离，惯性并未增大。',
+          '② 太空宇航员虽然完全失重，但质量还在，依然有惯性（在空间站推箱子仍费力）。',
+          '③ 绝不能说“受到惯性作用”或“惯性力大于阻力”。'
+        ],
+        pitfall: '牛顿第一定律不是直接通过实验证明的，而是在伽利略“理想斜面实验”基础上经过逻辑推理归纳出来的。',
+        labId: 'lab4', labPreset: { mode: 'cart', mass: 1.5, force: 3, friction: 0 }
+      },
+      {
+        id: 'c4-2', ch: 'c4', type: 'experiment',
+        title: 'DIS 探究加速度与力、质量的关系',
+        question: '传统实验用槽码重力近似充当小车拉力时，为什么要求“槽码质量 <i>m</i> 远小于小车质量 <i>M</i>”？上海 DIS 力传感器实验为什么可以放宽这个限制？',
+        hint: '对小车和槽码分别列牛顿第二定律：绳子拉力 <i>T</i> = <i>Mmg</i> / (<i>M</i>+<i>m</i>)。',
+        answer: '传统方法必须满足 <i>m</i> ≪ <i>M</i> 才能使绳拉力 <i>T</i> ≈ <i>mg</i>；而 DIS 力传感器直接测出了小车实际受到的绳拉力 <i>T</i>，消除了该系统误差！',
+        formula: '控制变量法：<i>a</i> ∝ <i>F</i>（<i>M</i> 一定）；　<i>a</i> ∝ <span class="frac"><span>1</span><span><i>M</i></span></span>（<i>F</i> 一定）⇒ <span class="vec"><i>F</i></span><sub>合</sub> = <i>m</i><span class="vec"><i>a</i></span>',
+        steps: [
+          '实验前先垫高木板无滑轮一端“平衡摩擦力”，使不挂槽码时小车能匀速下滑（纸带点距均匀或位移传感器 <i>v</i>-<i>t</i> 为水平线）。',
+          '保持小车质量 <i>M</i> 不变，改变拉力 <i>F</i> 多次采集数据，画出过原点的 <i>a</i>-<i>F</i> 直线。',
+          '保持拉力 <i>F</i> 不变，改变小车质量 <i>M</i>，为了得到直线而非双曲线，应作 <i>a</i>-1/<i>M</i> 图像！'
+        ],
+        pitfall: '图像歪了怎么分析？① <i>a</i>-<i>F</i> 图在 <i>F</i> 轴有正截距：未平衡摩擦力或平衡不足；② 在 <i>a</i> 轴有正截距：木板倾角垫得过大（平衡过度）；③ 末端向下弯曲：未满足 <i>m</i> ≪ <i>M</i>。',
+        labId: 'lab4', labPreset: { mode: 'cart', mass: 1.2, force: 4.5, friction: 0 }
+      },
+      {
+        id: 'c4-3', ch: 'c4', type: 'concept',
+        title: '超重与失重的本质（别看运动方向！）',
+        question: '电梯正在“向下减速”停靠 1 楼，此时体重计上的示数会大于还是小于真实体重 <i>mg</i>？这是超重还是失重？',
+        hint: '超重和失重只取决于“加速度方向”，与速度方向毫无关系！',
+        answer: '示数大于真实体重，处于“超重”状态！',
+        formula: '<i>N</i> − <i>mg</i> = <i>ma</i>（选向上为正） ⇒ <i>a</i> 向上为超重，<i>a</i> 向下为失重，<i>a</i> = −<i>g</i> 为完全失重',
+        steps: [
+          '电梯向下运动且在减速，说明速度方向向下，加速度方向“向上”。',
+          '对人受力分析：支持力 <i>N</i> 向上，重力 <i>mg</i> 向下，故 <i>N</i> = <i>mg</i> + <i>ma</i> &gt; <i>mg</i>。',
+          '同理，电梯“向上减速”或“向下加速”时加速度向下，处于失重状态。'
+        ],
+        pitfall: '超重和失重时物体的“实际重力 <i>mg</i> 并没有变”，变化的只是人对支持物的压力（或对悬挂物的拉力），即“视重”。',
+        labId: 'lab4', labPreset: { mode: 'elevator', mass: 2, force: 4, friction: 0 }
+      },
+      {
+        id: 'c4-4', ch: 'c4', type: 'pitfall',
+        title: '牛顿第三定律：作用力与反作用力 vs 平衡力',
+        question: '书本静止放在水平桌面上。①“书对桌面的压力”与“桌面对书的支持力”是什么关系？②“书的重力”与“桌面对书的支持力”是什么关系？',
+        hint: '看它们作用在“同一个物体”还是“两个不同物体”上，以及力的性质是否相同。',
+        answer: '① 是作用力与反作用力；② 是一对平衡力。',
+        formula: '<span class="vec"><i>F</i></span><sub>AB</sub> = −<span class="vec"><i>F</i></span><sub>BA</sub>（等大、反向、共线、异体、同性质、同时生灭）',
+        steps: [
+          '作用力与反作用力作用在两个不同物体上，效果不能抵消，且性质完全相同（压力与支持力都是弹力）。',
+          '一对平衡力作用在同一个物体（书本）上，合力为零，性质可以不同（重力是万有引力，支持力是弹力）。',
+          '即使电梯加速上升（超重），书对桌的压力与桌对书的支持力仍然等大反向！'
+        ],
+        pitfall: '拔河比赛获胜的决定因素不是“甲拉乙的力大于乙拉甲的力”（两者永远相等），而是谁与地面之间的“最大静摩擦力”更大！',
+        labId: 'lab4', labPreset: { mode: 'elevator', mass: 2, force: 3, friction: 0 }
+      },
+
+      // --- Chapter 5 ---
+      {
+        id: 'c5-1', ch: 'c5', type: 'concept',
+        title: '物体做曲线运动的条件与速度方向',
+        question: '为什么做曲线运动的物体一定是变速运动？它的合力指向轨迹的哪一侧？',
+        hint: '速度是矢量，方向变了速度就变了。',
+        answer: '曲线运动速度方向时刻沿切线变化，所以必有加速度（必是变速运动）；合外力总是指向轨迹的“凹侧”。',
+        formula: '曲线运动条件：<span class="vec"><i>F</i></span><sub>合</sub> 与 <span class="vec"><i>v</i></span> 不在同一条直线上（且指向凹侧）',
+        steps: [
+          '瞬时速度方向沿轨迹的切线方向。',
+          '只有 <i>F</i><sub>合</sub> 与 <i>v</i> 夹角为锐角时速度增大（做加速曲线运动），钝角时速度减小（减速曲线运动），始终垂直时速率不变（匀速圆周运动）。'
+        ],
+        pitfall: '“匀变速运动一定是直线运动”是错的！平抛运动加速度恒为 <i>g</i>，它是典型的“匀变速曲线运动”。',
+        labId: 'lab5', labPreset: { mode: 'projectile', v0: 14, height: 18, radius: 1.4, omega: 2.2 }
+      },
+      {
+        id: 'c5-2', ch: 'c5', type: 'experiment',
+        title: '平抛运动频闪探究与两个关键偏角推论',
+        question: '在平抛运动实验中，水平抛出小球的同时自由释放另一小球，观察到什么现象？速度偏角 <i>θ</i> 与位移偏角 <i>φ</i> 满足什么关系？',
+        hint: '把平抛分解成水平方向的匀速直线运动与竖直方向的自由落体运动。',
+        answer: '两球始终处于同一高度并同时落地；任意时刻满足 tan<i>θ</i> = 2tan<i>φ</i>。',
+        formula: '<i>x</i> = <i>v</i><sub>0</sub><i>t</i>，<i>y</i> = <span class="frac"><span>1</span><span>2</span></span><i>gt</i><sup>2</sup>；　tan<i>θ</i> = <span class="frac"><span><i>gt</i></span><span><i>v</i><sub>0</sub></span></span> = 2·<span class="frac"><span><i>y</i></span><span><i>x</i></span></span> = 2tan<i>φ</i>',
+        steps: [
+          '运动时间 <i>t</i> = √(2<i>h</i>/<i>g</i>) 仅由下落高度 <i>h</i> 决定，与水平初速度 <i>v</i><sub>0</sub> 无关。',
+          '水平射程 <i>x</i> = <i>v</i><sub>0</sub>√(2<i>h</i>/<i>g</i>) 同时由 <i>v</i><sub>0</sub> 和 <i>h</i> 决定。',
+          '几何推论：任意时刻速度的反向延长线必经过该段水平位移的中点 (<i>x</i>/2, 0)！'
+        ],
+        pitfall: '平抛落到斜面上时，已知的是“位移方向角 <i>φ</i>”（即斜面倾角），求时间用 tan<i>φ</i> = (½<i>gt</i>²)/(<i>v</i><sub>0</sub><i>t</i>)；垂直撞击斜面时已知的则是“速度方向角 <i>θ</i>”。',
+        labId: 'lab5', labPreset: { mode: 'projectile', v0: 15, height: 22, radius: 1.4, omega: 2.2 }
+      },
+      {
+        id: 'c5-3', ch: 'c5', type: 'formula',
+        title: '匀速圆周运动线速度、角速度与向心力',
+        question: '为什么说向心力不是一种“新的独立性质的力”？匀速圆周运动中 <i>F</i><sub>n</sub> 与半径 <i>r</i> 是正比还是反比？',
+        hint: '看控制哪个量不变：同一转盘（角速度 <i>ω</i> 相同）还是同一速度 <i>v</i> 相同？',
+        answer: '向心力是按“效果”命名的合力（由重力、弹力、摩擦等提供）。<i>v</i> 一定时 <i>F</i><sub>n</sub> ∝ 1/<i>r</i>；<i>ω</i> 一定时 <i>F</i><sub>n</sub> ∝ <i>r</i>。',
+        formula: '<i>v</i> = <i>ωr</i> = <span class="frac"><span>2π<i>r</i></span><span><i>T</i></span></span>　|　<i>a</i><sub>n</sub> = <span class="frac"><span><i>v</i><sup>2</sup></span><span><i>r</i></span></span> = <i>ω</i><sup>2</sup><i>r</i>　|　<i>F</i><sub>n</sub> = <i>m</i><span class="frac"><span><i>v</i><sup>2</sup></span><span><i>r</i></span></span> = <i>mω</i><sup>2</sup><i>r</i>',
+        steps: [
+          '匀速圆周运动的“匀速”指的是“速率不变”，速度方向时刻沿切线变化，所以向心加速度 <i>a</i><sub>n</sub> 大小不变但方向时刻指向圆心（是变加速曲线运动！）。',
+          '受力分析图上千万不要单独多画一个叫“向心力”的箭头，应画出实际的重力、支持力、摩擦力等。',
+          '链条/皮带不打滑传动时，边缘线速度 <i>v</i> 相等；同轴转动时，各点角速度 <i>ω</i> 相等。'
+        ],
+        pitfall: '汽车/火车转弯时，并非受到“离心力”向外甩，而是因为实际提供的静摩擦力不足以充当所需向心力 <i>mv</i>²/<i>r</i>，物体由于惯性沿切线趋势做离心运动！',
+        labId: 'lab5', labPreset: { mode: 'circular', radius: 1.6, omega: 2.8, v0: 14, height: 18 }
+      },
+
+      // --- Chapter 6 ---
+      {
+        id: 'c6-1', ch: 'c6', type: 'concept',
+        title: '开普勒三定律的核心内容与轨道应用',
+        question: '同一颗行星或卫星在椭圆轨道上运行时，近日点的速度大还是远日点的速度大？不同卫星绕同一中心天体运行，<i>a</i>³/<i>T</i>² 由谁决定？',
+        hint: '应用开普勒第二定律（面积定律）和第三定律（周期定律）。',
+        answer: '近日点速度大于远日点速度；比值 <i>a</i>³/<i>T</i>² = <i>k</i> 只与“中心天体质量 <i>M</i>”有关，与卫星自身质量无关。',
+        formula: '<span class="frac"><span><i>a</i><sup>3</sup></span><span><i>T</i><sup>2</sup></span></span> = <span class="frac"><span><i>GM</i></span><span>4π<sup>2</sup></span></span> = <i>k</i>（<i>a</i> 为半长轴，圆轨道即半径 <i>r</i>）',
+        steps: [
+          '第一定律（轨道定律）：行星绕太阳在椭圆轨道运行，太阳位于椭圆的一个焦点上。',
+          '第二定律（面积定律）：行星与太阳的连线在相等时间内扫过相等的面积 ⇒ 离得越近跑得越快。',
+          '第三定律（周期定律）：只要围绕同一中心天体（如地球），无论轨道高低或椭圆与圆，<i>a</i>³/<i>T</i>² 都是同一常数。'
+        ],
+        pitfall: '注意 <i>k</i> = <i>GM</i>/(4π²) 只取决于中心天体，不能把绕地球的卫星和绕太阳的行星直接套同一个 <i>k</i> 比较！',
+        labId: 'lab6', labPreset: { radiusScale: 1.0 }
+      },
+      {
+        id: 'c6-2', ch: 'c6', type: 'formula',
+        title: '万有引力提供向心力：“高轨低速大周期”',
+        question: '对比近地卫星、地球同步卫星和月球，轨道半径 <i>r</i> 越大，线速度 <i>v</i>、角速度 <i>ω</i>、周期 <i>T</i>、向心加速度 <i>a</i><sub>n</sub> 分别怎么变？',
+        hint: '统一写等式 <i>GMm</i>/<i>r</i>² = <i>mv</i>²/<i>r</i> = <i>mω</i>²<i>r</i> = <i>m</i>(4π²/<i>T</i>²)<i>r</i> = <i>ma</i><sub>n</sub>。',
+        answer: '轨道半径 <i>r</i> 越大：<i>v</i> 越小、<i>ω</i> 越小、<i>a</i><sub>n</sub> 越小、周期 <i>T</i> 越大（“高轨低速大周期”）。',
+        formula: '<i>v</i> = <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body"><span class="frac"><span><i>GM</i></span><span><i>r</i></span></span></span></span>；　<i>ω</i> = <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body"><span class="frac"><span><i>GM</i></span><span><i>r</i><sup>3</sup></span></span></span></span>；　<i>T</i> = 2π<span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body"><span class="frac"><span><i>r</i><sup>3</sup></span><span><i>GM</i></span></span></span></span>',
+        steps: [
+          '当卫星贴近地球表面运行（<i>r</i> = <i>R</i><sub>地</sub>）时，得到地球第一宇宙速度 <i>v</i><sub>1</sub> = √(<i>gR</i>) ≈ 7.9 km/s。',
+          '7.9 km/s 是“最小发射速度”，却是所有环绕地球圆轨道卫星的“最大运行速度”！',
+          '黄金代换公式：忽略地球自转时，<i>GM</i> = <i>gR</i>²，计算题高频使用。'
+        ],
+        pitfall: '区分清楚“发射速度”和“运行速度”！把同步卫星送上高轨需要更大发射速度（&gt; 7.9 km/s），但进入高轨稳定运行后的线速度（≈ 3.1 km/s）反而远小于 7.9 km/s！',
+        labId: 'lab6', labPreset: { radiusScale: 1.65 }
+      },
+      {
+        id: 'c6-3', ch: 'c6', type: 'concept',
+        title: '卫星霍曼变轨：点火加速怎么会“变慢”？',
+        question: '低圆轨道上的飞船想进入更高的同步圆轨道，应该在低轨点火“加速”还是“减速”？变轨进入高圆轨稳定运行后，速度比原来大还是小？',
+        hint: '在低轨点瞬间点火加速 → 所需向心力突然大于万有引力 → 离心进入椭圆转移轨道。',
+        answer: '需要在低轨点火“加速”（远地点再点火加速一次才能进入高圆轨）；但进入高圆轨稳定后速度反而比低圆轨小。',
+        formula: '低轨 <i>A</i> 点：<i>v</i><sub>低圆</sub> &lt; <i>v</i><sub>椭圆<i>A</i></sub>　|　高轨 <i>B</i> 点：<i>v</i><sub>椭圆<i>B</i></sub> &lt; <i>v</i><sub>高圆</sub>　|　<i>v</i><sub>高圆</sub> &lt; <i>v</i><sub>低圆</sub>',
+        steps: [
+          '在近地点 <i>A</i> 点火加速，瞬间做离心运动爬升到椭圆转移轨道。',
+          '沿椭圆爬升到远地点 <i>B</i> 的过程中，万有引力做负功，飞船速度不断减小，到达 <i>B</i> 时速度低于高圆轨道所需速度。',
+          '在 <i>B</i> 点再次短暂点火加速，即可“圆化”进入高圆轨道。整个过程中机械能增大，但高圆轨动能比低圆轨小！'
+        ],
+        pitfall: '同一位置 <i>A</i>（无论是圆轨道还是椭圆轨道经过 <i>A</i> 点），加速度 <i>a</i> = <i>GM</i>/<i>r</i>² 完全相同！切记别误以为点火瞬间加速度也变了！',
+        labId: 'lab6', labPreset: { triggerTransfer: true }
+      },
+
+      // --- Chapter 7 ---
+      {
+        id: 'c7-1', ch: 'c7', type: 'concept',
+        title: '功的正负判断与机车功率 <i>P</i> = <i>Fv</i>',
+        question: '汽车上坡时，为什么司机往往要“换低速挡”？功率 <i>P</i> = <i>Fv</i> 中的 <i>v</i> 是平均速度还是瞬时速度？',
+        hint: '汽车发动机额定功率 <i>P</i><sub>额</sub> 一定时，牵引力 <i>F</i> 与车速 <i>v</i> 成反比。',
+        answer: '换低速挡减小车速 <i>v</i>，从而在功率一定时获得更大的牵引力 <i>F</i>；<i>P</i> = <i>Fv</i> 求瞬时功率时 <i>v</i> 为瞬时速度。',
+        formula: '<i>W</i> = <i>Fs</i>cos<i>α</i>（单位：J）　|　<i>P</i> = <span class="frac"><span><i>W</i></span><span><i>t</i></span></span> = <i>Fv</i>cos<i>α</i>（单位：W）',
+        steps: [
+          '功是标量，正负不代表方向，而代表动力做正功（输入能量）还是阻力做负功（消耗能量）。',
+          '机车以恒定功率启动时：<i>v</i>↑ ⇒ <i>F</i>↓ ⇒ <i>a</i> = (<i>F</i> − <i>f</i>)/<i>m</i>↓，直到 <i>F</i> = <i>f</i> 时达到最大速度 <i>v</i><sub>m</sub> = <i>P</i><sub>额</sub>/<i>f</i>。',
+          '以恒定加速度启动时，先保持 <i>F</i> 不变使 <i>P</i> 匀增至 <i>P</i><sub>额</sub>，之后再做加速度减小的加速运动。'
+        ],
+        pitfall: '求一对作用力与反作用力的功时，两个功的代数和不一定为零！（如静摩擦不做功可能为零，滑动摩擦相互做负功会产生热量）。',
+        labId: 'lab7', labPreset: { angleDeg: 55, damping: false }
+      },
+      {
+        id: 'c7-2', ch: 'c7', type: 'formula',
+        title: '动能定理：解决曲线、变力问题的万能钥匙',
+        question: '什么情况下优先选用“动能定理”而不是牛顿第二定律 + 运动学公式？公式左侧的 <i>W</i><sub>总</sub> 包含哪些力？',
+        hint: '动能定理只关心“初末状态的速度”和“全程各力做功的代数和”。',
+        answer: '涉及多过程、变力做功、曲线运动或不涉及时间 <i>t</i> 时优先用动能定理。<i>W</i><sub>总</sub> 包含物体所受“所有力”（含重力、摩擦、弹力、外力）做的功。',
+        formula: '<i>W</i><sub>总</sub> = Δ<i>E</i><sub>k</sub> = <span class="frac"><span>1</span><span>2</span></span><i>mv</i><sub><i>t</i></sub><sup>2</sup> − <span class="frac"><span>1</span><span>2</span></span><i>mv</i><sub>0</sub><sup>2</sup>',
+        steps: [
+          '清晰确定研究对象与初、末状态，标出初动能和末动能。',
+          '把过程中每个力做的功全部列出来（正功加、负功减），不用管中间是直线还是曲线轨迹。',
+          '列式求解，避免繁琐的矢量分解与加速度分段衔接。'
+        ],
+        pitfall: '重力做功 <i>W</i><sub>G</sub> = <i>mgh</i> 只与初末高度差有关；而滑动摩擦力做功 <i>W</i><sub>f</sub> = −<i>f</i>·<i>s</i><sub>路程</sub>，必须用“实际路程”！',
+        labId: 'lab7', labPreset: { angleDeg: 65, damping: true }
+      },
+      {
+        id: 'c7-3', ch: 'c7', type: 'experiment',
+        title: '验证机械能守恒定律与误差来源',
+        question: '在单摆或自由落体“验证机械能守恒定律”实验中，测得的动能增加量 Δ<i>E</i><sub>k</sub> 通常会略小于还是略大于重力势能减少量 Δ<i>E</i><sub>p</sub>？为什么？',
+        hint: '现实实验中有没有空气阻力和纸带摩擦阻力？',
+        answer: 'Δ<i>E</i><sub>k</sub> 总是“略小于” Δ<i>E</i><sub>p</sub>，因为存在空气阻力和振针与纸带间的摩擦阻力，部分机械能转化为了内能。',
+        formula: '只有重力或系统内弹力做功：<i>E</i><sub>k1</sub> + <i>E</i><sub>p1</sub> = <i>E</i><sub>k2</sub> + <i>E</i><sub>p2</sub>（或 Δ<i>E</i><sub>k</sub> = −Δ<i>E</i><sub>p</sub>）',
+        steps: [
+          '选择质量较大、体积较小的重锤，可减小空气阻力相对重力的影响。',
+          '在实验工坊切换「开启空气阻力」开关，观察总机械能 <i>E</i> 柱形图如何随时间缓慢下降并转化为内能 <i>Q</i>！',
+          '若用自由落体纸带验证 <i>mgh</i> = ½<i>mv</i>²，质量 <i>m</i> 在等式两边可以约去，因此不需要用天平测重锤质量。'
+        ],
+        pitfall: '严禁直接用 <i>v</i> = <i>gt</i> 或 <i>v</i> = √(2<i>gh</i>) 计算实验点的瞬时速度，否则等于默认加速度为 <i>g</i>，直接“循环论证”了机械能守恒！必须通过纸带平均速度或光电门实测速度。',
+        labId: 'lab7', labPreset: { angleDeg: 60, damping: false }
+      },
+
+      // --- Chapter 8 ---
+      {
+        id: 'c8-1', ch: 'c8', type: 'concept',
+        title: '牛顿力学的适用范围与两大局限',
+        question: '为什么发射人造卫星用牛顿力学完全够用，但 GPS 卫星导航时钟和大型粒子对撞机却必须考虑相对论？',
+        hint: '牛顿力学适用于哪三个“边界”之内？',
+        answer: '经典力学适用于“宏观、低速（<i>v</i> ≪ <i>c</i>）、弱引力”领域。高速接近光速需狭义相对论，强引力需广义相对论，微观粒子需量子力学。',
+        formula: '经典近似条件：<i>v</i> ≪ <i>c</i>（<i>c</i> = 3.0 × 10<sup>8</sup> m/s），尺度和质量远大于微观量子尺度',
+        steps: [
+          '人造卫星速度约 8 km/s，仅为光速的 0.0027%，牛顿力学误差极小。',
+          '但 GPS 要求纳秒级计时精度，狭义相对论（速度致慢）与广义相对论（弱引力致快）每天会累计约 38 μs 的时钟偏差，若不修正每天定位将漂移约 11 km！',
+          '相对论并没有“推翻”牛顿力学，而是在低速宏观条件下退化为牛顿力学（包容关系）。'
+        ],
+        pitfall: '不要说“牛顿力学是错误的”，科学表述是“牛顿力学是相对论在低速条件下的近似特例”。',
+        labId: 'lab8', labPreset: { beta: 0.6 }
+      },
+      {
+        id: 'c8-2', ch: 'c8', type: 'formula',
+        title: '狭义相对论：光速不变、“钟慢”与“尺缩”',
+        question: '一艘飞船以 0.8<i>c</i> 的速度相对于地球飞过。地球上的观察者看飞船里的时钟会变快还是变慢？看飞船沿飞行方向的长度会变长还是变短？',
+        hint: '用洛伦兹因子 <i>γ</i> = 1 / √(1 − <i>v</i>²/<i>c</i>²) 记忆：运动观察者眼中“动的钟变慢，动的尺沿运动方向变短”。',
+        answer: '地球观察者测得飞船时钟“变慢”（<i>γ</i> = 5/3 ≈ 1.67 倍），飞船沿飞行方向的长度“缩短”为静止长度的 0.6 倍。',
+        formula: 'Δ<i>t</i> = <i>γ</i>Δ<i>t</i><sub>0</sub>；　<i>L</i> = <span class="frac"><span><i>L</i><sub>0</sub></span><span><i>γ</i></span></span>；　<i>γ</i> = <span class="frac"><span>1</span><span><span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">1 − <i>v</i><sup>2</sup>/<i>c</i><sup>2</sup></span></span></span></span>',
+        steps: [
+          '狭义相对论两大基本假设：① 相对性原理；② 光速不变原理（真空中光速 <i>c</i> 对所有惯性系相同）。',
+          '代入 <i>v</i>/<i>c</i> = 0.8：1 − 0.8² = 0.36，√0.36 = 0.6，所以 <i>γ</i> = 1/0.6 = 5/3 ≈ 1.67。',
+          '飞船时钟走 1 s，地球时钟已走约 1.67 s；垂直于运动方向的高度/宽度则不会发生尺缩！'
+        ],
+        pitfall: '“尺缩”仅发生在“沿运动方向”上，飞船横截面直径不会缩小。而且飞船里的宇航员看自己的表和尺依然完全正常！',
+        labId: 'lab8', labPreset: { beta: 0.8 }
+      },
+      {
+        id: 'c8-3', ch: 'c8', type: 'formula',
+        title: '爱因斯坦质能方程 <i>E</i> = <i>mc</i>²',
+        question: '质能方程 Δ<i>E</i> = Δ<i>mc</i>² 意味着“质量彻底消失变成纯粹能量”吗？1 g 质量亏损对应多大能量？',
+        hint: '能量与质量是同一物理实体的两个侧面，且 <i>c</i> = 3 × 10⁸ m/s 极其巨大。',
+        answer: '不对，质量亏损只代表能量释放后系统的总质量（能量）随之减少；1 g 质量亏损对应 9 × 10¹³ J 的惊人能量！',
+        formula: '<i>E</i> = <i>mc</i><sup>2</sup>　|　Δ<i>E</i> = Δ<i>mc</i><sup>2</sup>（注意 Δ<i>m</i> 单位必须换成 kg！）',
+        steps: [
+          '代入单位制：Δ<i>m</i> = 1 g = 1 × 10⁻³ kg。',
+          '<i>c</i>² = (3 × 10⁸ m/s)² = 9 × 10¹⁶ m²/s²。',
+          'Δ<i>E</i> = 10⁻³ × 9 × 10¹⁶ = 9 × 10¹³ J（相当于约 2 万吨 TNT 炸药释放的能量）。'
+        ],
+        pitfall: '计算质能方程时最容易忘记把克（g）换算成千克（kg），导致答案偏大 1000 倍！',
+        labId: 'lab8', labPreset: { beta: 0.9 }
+      }
+    ];
+
+    // ==================== 3. PROCEDURAL RANDOM GENERATORS (根据教材动态随机出题) ====================
+    const randInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const roundTo = (val, d = 2) => Number(val.toFixed(d));
+    const shuffle = arr => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+
+    function makeOptions(correctStr, distractors) {
+      const uniq = [correctStr];
+      for (const d of distractors) {
+        if (d !== correctStr && !uniq.includes(d)) uniq.push(d);
+        if (uniq.length === 4) break;
+      }
+      return shuffle(uniq.map(text => ({ text, isCorrect: text === correctStr })));
+    }
+
+    const GENERATORS = [
+      // Ch1: 光电门瞬时速度
+      () => {
+        const dCm = pick([1, 2, 3, 4, 5]);
+        const dtMs = pick([20, 25, 40, 50, 80, 100]);
+        const d = dCm / 100;
+        const dt = dtMs / 1000;
+        const v = roundTo(d / dt, 2);
+        return {
+          id: `gen-c1-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
+          ch: 'c1', type: 'calc', isDynamic: true,
+          title: 'DIS 光电门测瞬时速度计算',
+          question: `上海 DIS 实验中，宽为 <b><i>d</i> = ${dCm} cm</b> 的挡光片随小车通过光电门，挡光时间为 <b>Δ<i>t</i> = ${dtMs} ms</b>（即 ${dt} s）。小车经过光电门时的瞬时速度约为多少？`,
+          hint: '先把 cm 换成 m，把 ms 换成 s，再代入 v = d / Δt。',
+          answer: `<i>v</i> ≈ <b>${v} m/s</b>`,
+          formula: `<i>v</i> = <span class="frac"><span><i>d</i></span><span>Δ<i>t</i></span></span> = <span class="frac"><span>${d} m</span><span>${dt} s</span></span> = ${v} m/s`,
+          steps: [
+            `单位统一：<i>d</i> = ${dCm} cm = ${d} m；Δ<i>t</i> = ${dtMs} ms = ${dt} s。`,
+            `代入平均速度公式近似瞬时速度：<i>v</i> = ${d} ÷ ${dt} = ${v} m/s。`,
+            `可以在联动实验中把挡光片调到 ${dCm} cm，观察测量误差变化。`
+          ],
+          pitfall: '单位陷阱！若忘记把 cm 或 ms 换算为国际单位 m 和 s，结果会差 10 倍或 1000 倍。',
+          options: makeOptions(`${v} m/s`, [
+            `${roundTo(v * 10, 2)} m/s`,
+            `${roundTo(v / 2, 2)} m/s`,
+            `${roundTo(v * 2, 2)} m/s`,
+            `${roundTo(v + 0.25, 2)} m/s`
+          ]),
+          labId: 'lab1', labPreset: { d: d, v0: Math.min(2.2, Math.max(0.2, v)), a: 0.4 }
+        };
+      },
+      // Ch2: 刹车防陷阱
+      () => {
+        const v0 = pick([12, 16, 18, 20, 24]);
+        const decel = pick([4, 5, 6, 8]);
+        const tStop = roundTo(v0 / decel, 2);
+        const askT = Math.ceil(tStop) + pick([1, 2]);
+        const realX = roundTo((v0 * v0) / (2 * decel), 1);
+        const trapX = roundTo(v0 * askT - 0.5 * decel * askT * askT, 1);
+        return {
+          id: `gen-c2-brake-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
+          ch: 'c2', type: 'calc', isDynamic: true,
+          title: '汽车刹车位移计算（防倒车陷阱）',
+          question: `一辆汽车在平直公路上以 <b><i>v</i><sub>0</sub> = ${v0} m/s</b> 行驶，遇紧急情况刹车，加速度大小为 <b><i>a</i> = ${decel} m/s²</b>。求刹车后 <b><i>t</i> = ${askT} s</b> 内汽车通过的位移！`,
+          hint: '先算汽车“停下来需要多少秒”！千万不要盲目把 t 代进位移公式。',
+          answer: `位移为 <b>${realX} m</b>（汽车在 ${tStop} s 时就已完全停下）`,
+          formula: `<i>t</i><sub>停</sub> = <span class="frac"><span><i>v</i><sub>0</sub></span><span><i>a</i></span></span> = ${tStop} s &lt; ${askT} s ⇒ <i>x</i> = <span class="frac"><span><i>v</i><sub>0</sub><sup>2</sup></span><span>2<i>a</i></span></span> = ${realX} m`,
+          steps: [
+            `规定初速度方向为正，则 <i>a</i> = −${decel} m/s²。`,
+            `先判定刹车时间：<i>t</i><sub>停</sub> = (0 − ${v0}) / (−${decel}) = ${tStop} s。`,
+            `因为 ${askT} s &gt; ${tStop} s，说明车早已停稳不会倒车！`,
+            `用停下前的总位移公式：<i>x</i> = <i>v</i><sub>0</sub>² / (2|<i>a</i>|) = ${v0}² / (2×${decel}) = ${realX} m。`
+          ],
+          pitfall: `若你直接把 <i>t</i> = ${askT} s 代入 <i>v</i><sub>0</sub><i>t</i> − ½<i>at</i>²，会算出错误答案 ${trapX} m，这等于假设汽车停下后又挂倒挡往回开了！`,
+          options: makeOptions(`${realX} m`, [
+            `${trapX} m`,
+            `${roundTo(v0 * askT, 1)} m`,
+            `${roundTo(realX * 2, 1)} m`,
+            `${roundTo(realX + decel, 1)} m`
+          ]),
+          labId: 'lab2', labPreset: { mode: 'kinematics', v0: Math.min(20, v0), a: -decel, g: 9.8 }
+        };
+      },
+      // Ch2: 自由落体
+      () => {
+        const t = pick([2, 3, 4, 5]);
+        const g = 10;
+        const h = roundTo(0.5 * g * t * t, 1);
+        const v = g * t;
+        return {
+          id: `gen-c2-ff-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
+          ch: 'c2', type: 'calc', isDynamic: true,
+          title: '自由落体高度与落地速度',
+          question: `从高塔上由静止释放一铁球（忽略空气阻力，取 <b><i>g</i> = 10 m/s²</b>），经过 <b><i>t</i> = ${t} s</b> 落地。求高塔的高度 <i>h</i> 与落地瞬时速度 <i>v</i>。`,
+          hint: '自由落体初速度为 0，套用 h = ½gt² 和 v = gt。',
+          answer: `<i>h</i> = <b>${h} m</b>，<i>v</i> = <b>${v} m/s</b>`,
+          formula: `<i>h</i> = <span class="frac"><span>1</span><span>2</span></span><i>gt</i><sup>2</sup> = ${h} m；　<i>v</i> = <i>gt</i> = ${v} m/s`,
+          steps: [
+            `计算下落高度：<i>h</i> = ½ × 10 × ${t}² = ${h} m。`,
+            `计算落地速度：<i>v</i> = 10 × ${t} = ${v} m/s。`,
+            `验证平均速度法：<i>h</i> = [(0 + ${v})/2] × ${t} = ${h} m，完全一致！`
+          ],
+          pitfall: '容易漏掉 ½ 写成 h = gt²，或者把末速度误算成平均速度 v/2。',
+          options: makeOptions(`h=${h}m, v=${v}m/s`, [
+            `h=${h*2}m, v=${v}m/s`,
+            `h=${h}m, v=${v/2}m/s`,
+            `h=${roundTo(h*0.8, 1)}m, v=${v}m/s`,
+            `h=${roundTo(0.5*g*(t-1)*(t-1), 1)}m, v=${v}m/s`
+          ]),
+          labId: 'lab2', labPreset: { mode: 'freefall', v0: 0, a: 10, g: 10 }
+        };
+      },
+      // Ch3: 两力合成 (cos 60° / 90° / 120°)
+      () => {
+        const cases = [
+          { f1: 3, f2: 4, theta: 90, ans: 5 },
+          { f1: 6, f2: 8, theta: 90, ans: 10 },
+          { f1: 5, f2: 12, theta: 90, ans: 13 },
+          { f1: 6, f2: 6, theta: 120, ans: 6 },
+          { f1: 8, f2: 8, theta: 120, ans: 8 },
+          { f1: 10, f2: 10, theta: 120, ans: 10 },
+          { f1: 5, f2: 5, theta: 60, ans: 8.66 },
+          { f1: 4, f2: 4, theta: 60, ans: 6.93 },
+          { f1: 6, f2: 10, theta: 120, ans: 8.72 }
+        ];
+        const k = pick(cases);
+        const fExact = roundTo(Math.sqrt(k.f1*k.f1 + k.f2*k.f2 + 2*k.f1*k.f2*Math.cos(k.theta*Math.PI/180)), 2);
+        return {
+          id: `gen-c3-vec-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
+          ch: 'c3', type: 'calc', isDynamic: true,
+          title: '共点力平行四边形合成计算',
+          question: `作用于同一点的两个力大小分别为 <b><i>F</i><sub>1</sub> = ${k.f1} N</b>、<b><i>F</i><sub>2</sub> = ${k.f2} N</b>，两者夹角为 <b><i>θ</i> = ${k.theta}°</b>。求合力 <i>F</i> 的大小！`,
+          hint: `使用力的余弦定理公式，注意 cos ${k.theta}° = ${roundTo(Math.cos(k.theta*Math.PI/180), 2)}。`,
+          answer: `合力大小 <i>F</i> = <b>${fExact} N</b>`,
+          formula: `<i>F</i> = <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">${k.f1}<sup>2</sup> + ${k.f2}<sup>2</sup> + 2×${k.f1}×${k.f2}cos${k.theta}°</span></span> = ${fExact} N`,
+          steps: [
+            `计算平方项：${k.f1}² + ${k.f2}² = ${k.f1*k.f1 + k.f2*k.f2}。`,
+            `交叉项：2 × ${k.f1} × ${k.f2} × cos${k.theta}° = ${roundTo(2*k.f1*k.f2*Math.cos(k.theta*Math.PI/180), 2)}。`,
+            `相加再开方得到 <i>F</i> = ${fExact} N。记住特殊结论：两个等大力的夹角为 120° 时，合力大小恰好等于分力！`
+          ],
+          pitfall: '力的合成是矢量运算，绝不能直接把 <i>F</i><sub>1</sub> + <i>F</i><sub>2</sub> 相加（那是夹角 0° 时的最大值）！',
+          options: makeOptions(`${fExact} N`, [
+            `${k.f1 + k.f2} N`,
+            `${Math.abs(k.f1 - k.f2) || roundTo(fExact * 0.5, 2)} N`,
+            `${roundTo(Math.sqrt(k.f1*k.f1 + k.f2*k.f2) + 1.5, 2)} N`,
+            `${roundTo(fExact * 1.41, 2)} N`
+          ]),
+          labId: 'lab3', labPreset: { mode: 'vector', f1: k.f1, f2: k.f2, theta: k.theta, alpha: 25, mu: 0.45 }
+        };
+      },
+      // Ch4: 牛顿第二定律 + 摩擦力 / 超重失重
+      () => {
+        const m = pick([2, 4, 5]);
+        const fPull = pick([14, 18, 22, 26]);
+        const mu = pick([0.1, 0.2, 0.25]);
+        const g = 10;
+        const fk = roundTo(mu * m * g, 1);
+        const fNet = roundTo(fPull - fk, 1);
+        const a = roundTo(fNet / m, 2);
+        return {
+          id: `gen-c4-n2-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
+          ch: 'c4', type: 'calc', isDynamic: true,
+          title: '牛顿第二定律与滑动摩擦综合计算',
+          question: `质量 <b><i>m</i> = ${m} kg</b> 的木箱放在水平地面上，动摩擦因数 <b><i>μ</i> = ${mu}</b>（<i>g</i> = 10 m/s²）。用水平恒力 <b><i>F</i> = ${fPull} N</b> 拉动木箱，求木箱的加速度 <i>a</i>！`,
+          hint: '先算滑动摩擦力 f = μmg，再算水平合力 F合 = F − f，最后除质量 m。',
+          answer: `加速度 <i>a</i> = <b>${a} m/s²</b>`,
+          formula: `<i>a</i> = <span class="frac"><span><i>F</i> − <i>μmg</i></span><span><i>m</i></span></span> = <span class="frac"><span>${fPull} − ${fk}</span><span>${m}</span></span> = ${a} m/s²`,
+          steps: [
+            `竖直方向平衡：<i>N</i> = <i>mg</i> = ${m} × 10 = ${m*g} N。`,
+            `滑动摩擦力：<i>f</i> = <i>μN</i> = ${mu} × ${m*g} = ${fk} N。`,
+            `合外力 <i>F</i><sub>合</sub> = ${fPull} − ${fk} = ${fNet} N。`,
+            `由牛顿第二定律：<i>a</i> = ${fNet} / ${m} = ${a} m/s²。`
+          ],
+          pitfall: '高频错误：直接用拉力 <i>F</i> 除以质量 <i>m</i>，忘了扣除摩擦力 <i>f</i>！',
+          options: makeOptions(`${a} m/s²`, [
+            `${roundTo(fPull / m, 2)} m/s²`,
+            `${roundTo((fPull + fk) / m, 2)} m/s²`,
+            `${roundTo(fk / m, 2)} m/s²`,
+            `${roundTo(a + 1.5, 2)} m/s²`
+          ]),
+          labId: 'lab4', labPreset: { mode: 'cart', mass: Math.min(4, m / 2), force: Math.min(8, Math.max(1, roundTo(fNet / 3, 1))), friction: fk > 0 ? 1 : 0 }
+        };
+      },
+      // Ch5: 平抛射程与时间
+      () => {
+        const h = pick([5, 20, 45]);
+        const v0 = pick([8, 10, 12, 15, 20]);
+        const g = 10;
+        const t = roundTo(Math.sqrt(2 * h / g), 1);
+        const x = roundTo(v0 * t, 1);
+        const vy = roundTo(g * t, 1);
+        return {
+          id: `gen-c5-proj-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
+          ch: 'c5', type: 'calc', isDynamic: true,
+          title: '平抛运动飞行时间与水平射程',
+          question: `从距地高 <b><i>h</i> = ${h} m</b> 的平台上以水平初速度 <b><i>v</i><sub>0</sub> = ${v0} m/s</b> 抛出一小球（<i>g</i> = 10 m/s²）。求飞行时间 <i>t</i> 和水平射程 <i>x</i>。`,
+          hint: '竖直方向 h = ½gt² 决定飞行时间 t，水平方向 x = v₀t。',
+          answer: `<i>t</i> = <b>${t} s</b>，<i>x</i> = <b>${x} m</b>（落地竖直分速度 <i>v</i><sub>y</sub> = ${vy} m/s）`,
+          formula: `<i>t</i> = <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body"><span class="frac"><span>2<i>h</i></span><span><i>g</i></span></span></span></span> = ${t} s；　<i>x</i> = <i>v</i><sub>0</sub><i>t</i> = ${x} m`,
+          steps: [
+            `竖直方向做自由落体：${h} = ½ × 10 × <i>t</i>² ⇒ <i>t</i>² = ${2*h/g} ⇒ <i>t</i> = ${t} s。`,
+            `水平方向做匀速直线运动：<i>x</i> = <i>v</i><sub>0</sub><i>t</i> = ${v0} × ${t} = ${x} m。`,
+            `落地竖直分速度 <i>v</i><sub>y</sub> = <i>gt</i> = ${vy} m/s，合速度方向偏角满足 tan<i>θ</i> = ${roundTo(vy/v0, 2)}。`
+          ],
+          pitfall: '增大水平初速度 <i>v</i><sub>0</sub> 并不会改变小球在空中的飞行时间 <i>t</i>！',
+          options: makeOptions(`t=${t}s, x=${x}m`, [
+            `t=${t}s, x=${roundTo(x/2, 1)}m`,
+            `t=${roundTo(h/g, 1)}s, x=${roundTo(v0*h/g, 1)}m`,
+            `t=${roundTo(t*1.41, 1)}s, x=${roundTo(v0*t*1.41, 1)}m`,
+            `t=${t}s, x=${x+10}m`
+          ]),
+          labId: 'lab5', labPreset: { mode: 'projectile', v0: Math.min(24, v0), height: Math.min(45, h), radius: 1.4, omega: 2.2 }
+        };
+      },
+      // Ch6: 开普勒第三定律周期比
+      () => {
+        const k = pick([4, 9]);
+        const tRatio = k === 4 ? 8 : 27;
+        const vRatio = k === 4 ? '1 : 2' : '1 : 3';
+        return {
+          id: `gen-c6-kep-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
+          ch: 'c6', type: 'calc', isDynamic: true,
+          title: '卫星轨道半径、周期与线速度比值',
+          question: `甲、乙两颗人造地球卫星均绕地球做匀速圆周运动，轨道半径之比 <b><i>r</i><sub>甲</sub> : <i>r</i><sub>乙</sub> = 1 : ${k}</b>。求它们的周期之比 <b><i>T</i><sub>甲</sub> : <i>T</i><sub>乙</sub></b> 与线速度之比 <b><i>v</i><sub>甲</sub> : <i>v</i><sub>乙</sub></b>！`,
+          hint: 'T ∝ r^(3/2)，v ∝ r^(-1/2)。“高轨低速大周期”。',
+          answer: `<i>T</i><sub>甲</sub> : <i>T</i><sub>乙</sub> = <b>1 : ${tRatio}</b>，　<i>v</i><sub>甲</sub> : <i>v</i><sub>乙</sub> = <b>${k === 4 ? '2 : 1' : '3 : 1'}</b>`,
+          formula: `<span class="frac"><span><i>T</i><sub>甲</sub></span><span><i>T</i><sub>乙</sub></span></span> = <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">(${1}/${k})<sup>3</sup></span></span> = 1:${tRatio}；　<span class="frac"><span><i>v</i><sub>甲</sub></span><span><i>v</i><sub>乙</sub></span></span> = <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">${k}/1</span></span> = ${k === 4 ? '2:1' : '3:1'}`,
+          steps: [
+            `由开普勒第三定律 <i>r</i>³/<i>T</i>² = 常量，<i>T</i><sub>乙</sub>/<i>T</i><sub>甲</sub> = ${k}<sup>3/2</sup> = (√${k})³ = ${tRatio}，即 <i>T</i><sub>甲</sub> : <i>T</i><sub>乙</sub> = 1 : ${tRatio}。`,
+            `由 <i>v</i> = √(<i>GM</i>/<i>r</i>)，线速度与 √<i>r</i> 成反比，因此 <i>v</i><sub>甲</sub> : <i>v</i><sub>乙</sub> = √${k} : 1 = ${k === 4 ? '2 : 1' : '3 : 1'}。`,
+            `记住口诀“高轨低速大周期”，立刻排除把顺序写反的选项！`
+          ],
+          pitfall: `最容易把 <i>v</i><sub>甲</sub> : <i>v</i><sub>乙</sub> 写反成 ${vRatio}，或者漏掉开根号直接写成 1 : ${k}。`,
+          options: makeOptions(`T比 1:${tRatio}, v比 ${k === 4 ? '2:1' : '3:1'}`, [
+            `T比 1:${tRatio}, v比 ${vRatio}`,
+            `T比 1:${k}, v比 ${k === 4 ? '2:1' : '3:1'}`,
+            `T比 ${tRatio}:1, v比 ${k === 4 ? '2:1' : '3:1'}`,
+            `T比 1:${k*2}, v比 ${k}:1`
+          ]),
+          labId: 'lab6', labPreset: { radiusScale: 1.55 }
+        };
+      },
+      // Ch7: 动能定理 / 机械能守恒
+      () => {
+        const m = pick([1, 2, 4]);
+        const h = pick([1.8, 3.2, 5.0]);
+        const g = 10;
+        const v = roundTo(Math.sqrt(2 * g * h), 2);
+        const ep = roundTo(m * g * h, 1);
+        return {
+          id: `gen-c7-mech-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
+          ch: 'c7', type: 'calc', isDynamic: true,
+          title: '单摆 / 光滑曲面机械能守恒计算',
+          question: `质量 <b><i>m</i> = ${m} kg</b> 的小球从距最低点高 <b><i>h</i> = ${h} m</b> 处由静止释放，忽略一切阻力（<i>g</i> = 10 m/s²）。求它摆到最低点时的动能 <i>E</i><sub>k</sub> 与速度大小 <i>v</i>！`,
+          hint: '只有重力做功，势能全部转化为动能：mgh = ½mv²。',
+          answer: `最低点动能 <i>E</i><sub>k</sub> = <b>${ep} J</b>，速度 <i>v</i> = <b>${v} m/s</b>`,
+          formula: `<i>mgh</i> = <span class="frac"><span>1</span><span>2</span></span><i>mv</i><sup>2</sup> ⇒ <i>v</i> = <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">2<i>gh</i></span></span> = ${v} m/s`,
+          steps: [
+            `以最低点为零势能面，初始重力势能 <i>E</i><sub>p</sub> = <i>mgh</i> = ${m} × 10 × ${h} = ${ep} J。`,
+            `由于无阻力，机械能守恒，最低点动能 <i>E</i><sub>k</sub> = ${ep} J。`,
+            `求速度：<i>v</i> = √(2<i>gh</i>) = √(2 × 10 × ${h}) = ${v} m/s（注意速度大小与质量 <i>m</i> 无关！）。`
+          ],
+          pitfall: '计算 <i>v</i> 时忘记乘系数 2，错写成 √(<i>gh</i>)，是动能守恒中最常见的失分点。',
+          options: makeOptions(`Ek=${ep}J, v=${v}m/s`, [
+            `Ek=${ep}J, v=${roundTo(Math.sqrt(g*h), 2)}m/s`,
+            `Ek=${roundTo(ep/2, 1)}J, v=${roundTo(Math.sqrt(g*h), 2)}m/s`,
+            `Ek=${ep}J, v=${roundTo(2*g*h, 1)}m/s`,
+            `Ek=${ep*2}J, v=${v}m/s`
+          ]),
+          labId: 'lab7', labPreset: { angleDeg: 62, damping: false }
+        };
+      },
+      // Ch8: 相对论洛伦兹因子与钟慢
+      () => {
+        const cases = [
+          { beta: 0.6, gamma: 1.25, t0: 4, t: 5, frac: '5/4' },
+          { beta: 0.6, gamma: 1.25, t0: 8, t: 10, frac: '5/4' },
+          { beta: 0.8, gamma: 1.67, t0: 6, t: 10, frac: '5/3' },
+          { beta: 0.8, gamma: 1.67, t0: 3, t: 5, frac: '5/3' }
+        ];
+        const c = pick(cases);
+        return {
+          id: `gen-c8-rel-${Date.now()}-${Math.random().toString(36).slice(2,6)}`,
+          ch: 'c8', type: 'calc', isDynamic: true,
+          title: '狭义相对论“钟慢效应”定量估算',
+          question: `未来飞船以 <b><i>v</i> = ${c.beta}<i>c</i></b> 相对于地面高速航行。如果飞船上的宇航员记录了 <b>Δ<i>t</i><sub>0</sub> = ${c.t0} 年</b>，地面观测者测得这段过程经过了多少年？`,
+          hint: '先算洛伦兹因子 γ = 1 / √(1 − (v/c)²)，记住地面看到运动时钟“变慢”，所以 Δt > Δt₀。',
+          answer: `地面测得经过了 <b>${c.t} 年</b>（<i>γ</i> = ${c.frac}）`,
+          formula: `Δ<i>t</i> = <span class="frac"><span>Δ<i>t</i><sub>0</sub></span><span><span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">1 − (<i>v</i>/<i>c</i>)<sup>2</sup></span></span></span></span> = <span class="frac"><span>${c.t0}</span><span>${c.beta === 0.6 ? '0.8' : '0.6'}</span></span> = ${c.t} 年`,
+          steps: [
+            `计算 √(1 − ${c.beta}²) = ${c.beta === 0.6 ? '√(1 − 0.36) = 0.8' : '√(1 − 0.64) = 0.6'}。`,
+            `洛伦兹因子 <i>γ</i> = 1 / ${c.beta === 0.6 ? '0.8' : '0.6'} = ${c.frac}。`,
+            `套用钟慢公式 Δ<i>t</i> = <i>γ</i>Δ<i>t</i><sub>0</sub> = ${c.t0} × ${c.frac} = ${c.t} 年。飞船时钟比地面走得更慢！`
+          ],
+          pitfall: `最容易把乘除搞反，算出 ${roundTo(c.t0 * (c.beta === 0.6 ? 0.8 : 0.6), 2)} 年！记住：静止系看运动的钟变慢，因此地面时间间隔一定更长。`,
+          options: makeOptions(`${c.t} 年`, [
+            `${roundTo(c.t0 * (c.beta === 0.6 ? 0.8 : 0.6), 2)} 年`,
+            `${c.t0} 年`,
+            `${roundTo(c.t * 1.5, 2)} 年`,
+            `${roundTo(c.t0 / (1 - c.beta*c.beta), 2)} 年`
+          ]),
+          labId: 'lab8', labPreset: { beta: c.beta }
+        };
+      }
+    ];
+
+    // ==================== 4. COMPLETE LAB DOCUMENTATION (8 套完整实验讲解) ====================
+    const LAB_DOCS = {
+      lab1: {
+        id: 'lab1', ch: 'c1', title: 'DIS 光电门测瞬时速度与挡光误差探究',
+        tip: '拖动「挡光片宽度 d」对比 1 cm 与 8 cm 时，测量值 v测 与真实瞬时速度 v真 的差距！',
+        purpose: '理解用极短时间内的平均速度逼近瞬时速度的思想方法，掌握上海高中物理 DIS 光电门传感器的基本测速原理。',
+        apparatus: '传统：电火花/电磁打点计时器、纸带、刻度尺；DIS 实验：导轨、小车、不同宽度挡光片（1–8 cm）、光电门传感器、数据采集器。',
+        principle: '<i>v</i><sub>测</sub> = <span class="frac"><span><i>d</i></span><span>Δ<i>t</i></span></span>，其中 <i>d</i> 为挡光片宽度，Δ<i>t</i> 为红外光束被遮挡的时间。小车做匀加速直线运动时，<i>v</i><sub>测</sub> 严格等于挡光过程<b>中间时刻</b>的瞬时速度，与前沿刚到达光电门时的真实瞬时速度 <i>v</i><sub>真</sub> 存在差值 Δ<i>v</i> ≈ <span class="frac"><span>1</span><span>2</span></span><i>a</i>Δ<i>t</i>。',
+        steps: [
+          { text: '先设置大挡光片（d = 8 cm）、较高加速度（a = 2.0 m/s²），运行并观察测量误差 Δv。', apply: { d: 0.08, v0: 0.4, a: 2.0 } },
+          { text: '逐步将挡光片换成 1 cm，观察 Δt 显著变短且 v测 迅速逼近 v真。', apply: { d: 0.01, v0: 0.4, a: 2.0 } },
+          { text: '将加速度调为 0（匀速直线运动），验证无论挡光片多宽，v测 与 v真 始终相等！', apply: { d: 0.06, v0: 1.0, a: 0.0 } }
+        ],
+        errors: [
+          '挡光片越宽，匀加速时测得的平均速度越偏大于前沿瞬时速度（系统误差）。',
+          '若想求加速度，需安装两个光电门测出 v₁、v₂ 及间距 s，再用 a = (v₂² − v₁²)/(2s)。',
+          '注意挡光片必须竖直固定、防止倾斜导致有效遮光宽度偏大。'
+        ],
+        tableCols: ['遮光宽 d (cm)', '初速 v₀ (m/s)', '加速度 a (m/s²)', '时间 Δt (ms)', 'v测 (m/s)', '误差 (%)']
+      },
+      lab2: {
+        id: 'lab2', ch: 'c2', title: '匀变速直线运动图像与自由落体频闪',
+        tip: '留意 v-t 图阴影面积 = 位移 x，直线斜率 = 加速度 a；刹车模式下车停下后不会倒退！',
+        purpose: '直观建立匀变速直线运动 x-t / v-t 图像物理意义，验证自由落体规律与频闪等时间位移差 Δx = aT²。',
+        apparatus: '传统：打点计时器、重锤、纸带、斜面小车；DIS 实验：运动（位移）传感器、计算机、自由落体光电门与频闪照相装置。',
+        principle: '<i>v</i><sub><i>t</i></sub> = <i>v</i><sub>0</sub> + <i>at</i>；<i>x</i> = <i>v</i><sub>0</sub><i>t</i> + <span class="frac"><span>1</span><span>2</span></span><i>at</i><sup>2</sup>；频闪等时间间隔 <i>T</i> 内位移差 Δ<i>x</i> = <i>aT</i><sup>2</sup> 恒定。',
+        steps: [
+          { text: '在「直线匀变速」模式下设置初速 v₀ = 12 m/s、a = −3 m/s²，体验“刹车停下”临界现象。', apply: { mode: 'kinematics', v0: 12, a: -3 } },
+          { text: '切换到「正向匀加速」（v₀ = 2, a = 3），观察频闪点迹越拉越宽以及 x-t 抛物线形态。', apply: { mode: 'kinematics', v0: 2, a: 3 } },
+          { text: '切换到「自由落体」模式，比较真空铁球与受阻力羽毛的同时下落对比！', apply: { mode: 'freefall', v0: 0, g: 9.8 } }
+        ],
+        errors: [
+          '读纸带时一定要先确认电源频率（50 Hz 对应 0.02 s）以及每几个点取一个计数点。',
+          '自由落体实验中空气阻力与摆动会导致测得 g 略小于 9.8 m/s²。',
+          'v-t 图斜率看方向，t 轴上方面积为正位移、下方为负位移。'
+        ],
+        tableCols: ['模式', 'v₀ (m/s)', 'a / g (m/s²)', '时刻 t (s)', '位移 x (m)', '瞬时速度 v (m/s)']
+      },
+      lab3: {
+        id: 'lab3', ch: 'c3', title: '力的合成（平行四边形）与斜面平衡分解',
+        tip: '在平行四边形模式调节夹角 θ，看 120° 等大力合力 = 分力；在斜面模式寻找“刚好滑动”的临界角！',
+        purpose: '探究互成角度的两共点力合成满足平行四边形定则；掌握斜面上重力正交分解与静摩擦临界平衡条件。',
+        apparatus: '木板、白纸、图钉、橡皮筋、两只弹簧测力计（或 DIS 力传感器）、三角板、斜面板与木块。',
+        principle: '合力：<i>F</i> = <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body"><i>F</i><sub>1</sub><sup>2</sup> + <i>F</i><sub>2</sub><sup>2</sup> + 2<i>F</i><sub>1</sub><i>F</i><sub>2</sub>cos<i>θ</i></span></span>；斜面临界角：tan<i>α</i><sub>临</sub> = <i>μ</i>，即 <i>mg</i>sin<i>α</i> = <i>μmg</i>cos<i>α</i>。',
+        steps: [
+          { text: '设为 F₁ = 6 N、F₂ = 6 N、夹角 θ = 120°，验证“等大 120° 合力等于分力”。', apply: { mode: 'vector', f1: 6, f2: 6, theta: 120 } },
+          { text: '把夹角 θ 调到 90°，验证勾股定理（例如 F₁ = 6, F₂ = 8 ⇒ F = 10 N）。', apply: { mode: 'vector', f1: 6, f2: 8, theta: 90 } },
+          { text: '切换到「斜面平衡分解」，慢慢增大倾角 α 超过 arctan(μ)，观察静摩擦突变并开始下滑！', apply: { mode: 'incline', alpha: 30, mu: 0.45 } }
+        ],
+        errors: [
+          '力的合成实验中必须把橡皮筋结点 O 拉到“同一位置”以保证等效替代。',
+          '拉弹簧测力计时应与木板平面平行，读数视线正对刻度线。',
+          '斜面静摩擦不等于 μmgcosα，只有刚好滑或已滑时才达最大静摩擦/滑动摩擦。'
+        ],
+        tableCols: ['模式', '主参1', '主参2', '夹角/倾角', '合力/下滑分力', '摩擦/状态']
+      },
+      lab4: {
+        id: 'lab4', ch: 'c4', title: 'DIS 探究加速度与力、质量的关系及超失重',
+        tip: '保持质量 M 不变连续采集 3 组不同拉力 F 的数据，观察右侧实时绘制的 a-F 过原点直线！',
+        purpose: '利用控制变量法探究加速度 a 与合外力 F 成正比、与质量 M 成反比，并直观体验电梯超重与失重现象。',
+        apparatus: '传统：小车、打点计时器、长木板、槽码；上海 DIS：导轨、小车、力传感器、位移传感器（直接测 a 与真实拉力 T）。',
+        principle: '<i>a</i> = <span class="frac"><span><i>F</i><sub>合</sub></span><span><i>M</i></span></span>。使用 DIS 力传感器直接测量绳子张力 <i>T</i>，克服了传统实验中必须满足槽码质量 <i>m</i> ≪ <i>M</i> 的近似条件。',
+        steps: [
+          { text: '保持 M = 1.5 kg，将拉力 F 设为 2 N、4 N、6 N 分别点击「+ 采集当前数据」验证 a ∝ F。', apply: { mode: 'cart', mass: 1.5, force: 4.0, friction: 0 } },
+          { text: '打开「未平衡摩擦阻力」开关，观察 a-F 图像不再过原点而在 F 轴产生正截距！', apply: { mode: 'cart', mass: 1.5, force: 4.0, friction: 1 } },
+          { text: '切换到「电梯超重/失重」，拖动加速度滑块看体重计视重 N 与真实重力 mg 的差异。', apply: { mode: 'elevator', mass: 2.0, force: 3.0, friction: 0 } }
+        ],
+        errors: [
+          '未平衡摩擦力或平衡不足 → a-F 图在 F 轴有正截距；平衡过度 → 在 a 轴有正截距。',
+          '研究 a 与 M 关系时，应画 a-1/M 图象（直线）而非 a-M 双曲线，更易检验反比规律。',
+          '超重失重中物体实际重力 mg 恒定不变，仅支持力/拉力（视重）改变。'
+        ],
+        tableCols: ['模式', '质量 M (kg)', '拉力/加速度', '摩擦阻力', '加速度 a', '视重/状态']
+      },
+      lab5: {
+        id: 'lab5', ch: 'c5', title: '平抛运动正交分解与匀速圆周向心力',
+        tip: '在平抛模式观察红色（水平匀速）和蓝色（竖直自由落体）同步投影小球，时刻与主球齐平！',
+        purpose: '探究平抛运动可分解为水平匀速直线运动与竖直自由落体运动；验证匀速圆周运动向心加速度与线速度方向关系。',
+        apparatus: '平抛实验仪（弹射片/斜槽与频闪仪）、向心力演示器、DIS 力传感器与光电门转速测算装置。',
+        principle: '平抛：<i>x</i> = <i>v</i><sub>0</sub><i>t</i>，<i>y</i> = <span class="frac"><span>1</span><span>2</span></span><i>gt</i><sup>2</sup>，tan<i>θ</i> = 2tan<i>φ</i>。圆周：<i>v</i> = <i>ωr</i>，<i>a</i><sub>n</sub> = <i>ω</i><sup>2</sup><i>r</i> = <span class="frac"><span><i>v</i><sup>2</sup></span><span><i>r</i></span></span>，<i>F</i><sub>n</sub> = <i>mω</i><sup>2</sup><i>r</i>。',
+        steps: [
+          { text: '平抛模式调大初速度 v₀，观察水平射程变远但“总飞行时间 t”保持不变！', apply: { mode: 'projectile', v0: 20, height: 22 } },
+          { text: '调高平台高度 h，体验飞行时间随 √h 增大、落地竖直分速度同步增加。', apply: { mode: 'projectile', v0: 14, height: 38 } },
+          { text: '切换到「匀速圆周向心力」，观察线速度沿切线、向心力箭头始终垂直指向圆心。', apply: { mode: 'circular', radius: 1.8, omega: 3.0 } }
+        ],
+        errors: [
+          '平抛实验斜槽末端必须调节水平，每次小球须从同一位置由静止释放以保证 v₀ 相等。',
+          '圆周运动受力分析切忌多画一个“向心力”，它是所有实际受力沿半径指向圆心的合力。',
+          '记录圆周数据时注意控制变量：m、ω 不变探究 F∝r；m、r 不变探究 F∝ω²。'
+        ],
+        tableCols: ['模式', 'v₀ / r', 'h / ω', '时间 t / 线速 v', '射程 x / aₙ', '偏角 θ / 向心力 Fₙ']
+      },
+      lab6: {
+        id: 'lab6', ch: 'c6', title: '万有引力、开普勒定律与卫星霍曼变轨',
+        tip: '点击「点火加速变轨」按钮，亲眼观看飞船如何在近地点和远地点两次加速进入更高圆轨道！',
+        purpose: '直观验证开普勒第二、第三定律（r³/T² 为恒量）与“高轨低速大周期”，理解人造卫星椭圆转移变轨原理。',
+        apparatus: '数字化天体运动仿真系统、轨道参数遥测读数（模拟地球半径 R = 6371 km、第一宇宙速度 7.9 km/s）。',
+        principle: '<i>G</i><span class="frac"><span><i>Mm</i></span><span><i>r</i><sup>2</sup></span></span> = <i>m</i><span class="frac"><span><i>v</i><sup>2</sup></span><span><i>r</i></span></span> = <i>m</i><span class="frac"><span>4π<sup>2</sup></span><span><i>T</i><sup>2</sup></span></span><i>r</i>　⇒　<span class="frac"><span><i>r</i><sup>3</sup></span><span><i>T</i><sup>2</sup></span></span> = <span class="frac"><span><i>GM</i></span><span>4π<sup>2</sup></span></span>（常量）',
+        steps: [
+          { text: '将轨道设为近地轨 r = 1.00 R，确认线速度约为第一宇宙速度 7.9 km/s。', apply: { radiusScale: 1.05 } },
+          { text: '拉大轨道至 r = 2.0 R，采集数据对比两次 r³/T² 是否保持完全恒定！', apply: { radiusScale: 2.0 } },
+          { text: '点击「点火变轨至高轨」，观察近地点加速进入椭圆转移轨道后爬升变慢，再到远地点二次加速圆化！', triggerTransfer: true }
+        ],
+        errors: [
+          '易混淆发射速度与运行速度：高轨卫星发射更难（>7.9 km/s），但稳定运行速度更慢（<7.9 km/s）。',
+          '在同一轨道交点 P，圆轨与椭圆轨的万有引力及加速度完全相同。',
+          '地球同步卫星轨道必须位于赤道正上方、周期严格等于 24 h（轨道高度约 36000 km）。'
+        ],
+        tableCols: ['轨道半径 r/R地', '线速度 v (km/s)', '周期 T (min)', '向心加速 a (m/s²)', 'r³/T² 校验值', '轨道类型']
+      },
+      lab7: {
+        id: 'lab7', ch: 'c7', title: '验证机械能守恒定律（单摆实时能量柱）',
+        tip: '留意顶部 E总 = Ek + Ep 柱形高度在无阻尼时纹丝不动；打开「空气阻力」后机械能转为内能 Q！',
+        purpose: '直观展示动能与重力势能的相互转化，检验无阻尼条件下机械能守恒，以及有阻力时能量耗散转化为内能。',
+        apparatus: '铁架台、摆球与细线、光电门传感器（DIS 验证）或打点计时器与重锤。',
+        principle: '无阻力时：<i>E</i><sub>k</sub> + <i>E</i><sub>p</sub> = <i>mgh</i><sub>0</sub>（常量），最低点最大速度 <i>v</i><sub>m</sub> = <span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">2<i>gL</i>(1−cos<i>θ</i><sub>0</sub>)</span></span>。',
+        steps: [
+          { text: '关闭空气阻力、将释放摆角设为 60°，观察最低点处 Ep 清零、Ek 达最大，而 E总 恒定不变。', apply: { angleDeg: 60, damping: false } },
+          { text: '把释放角度调到 90°（水平释放），采集最低点数据并验证 mgh = ½mv²。', apply: { angleDeg: 90, damping: false } },
+          { text: '打开「空气阻力耗散」，观察总机械能曲线持续衰减，橙色内能 Q 柱形逐渐升高！', apply: { angleDeg: 75, damping: true } }
+        ],
+        errors: [
+          '实验中因阻力做负功，实测 ΔEk 总是略小于 ΔEp。',
+          '切勿用理论公式 v = gt 或 √(2gh) 代替实验测速，否则会造成循环论证。',
+          '零势能面的选取是任意的，但不影响势能变化量 ΔEp 和机械能是否守恒的结论。'
+        ],
+        tableCols: ['释放角 θ₀', '空气阻力', '初始 Ep (J)', '当前 Ek (J)', '当前 Ep (J)', '总机械能 E (J)']
+      },
+      lab8: {
+        id: 'lab8', ch: 'c8', title: '狭义相对论“光子钟”钟慢与尺缩演示',
+        tip: '拖动 v/c 到 0.85c，看飞船中光子斜线往返路程变长，同时光速 c 保持不变，因而飞船时钟变慢！',
+        purpose: '基于光速不变原理，通过爱因斯坦“光钟思想实验”直观推导并理解狭义相对论的钟慢效应与尺缩效应。',
+        apparatus: '思想实验仿真模型：地面静止光子钟、高速飞船光子钟（镜距相同 H）、洛伦兹因子 γ(v/c) 实时曲线。',
+        principle: '由于光速 <i>c</i> 对所有惯性系恒定，飞船光子斜向路径满足 (<i>c</i>Δ<i>t</i>/2)<sup>2</sup> = (<i>v</i>Δ<i>t</i>/2)<sup>2</sup> + <i>H</i><sup>2</sup>，解得 Δ<i>t</i> = <i>γ</i>Δ<i>t</i><sub>0</sub>，其中 <i>γ</i> = 1/<span class="sqrt"><span class="sqrt-rad">√</span><span class="sqrt-body">1−<i>v</i><sup>2</sup>/<i>c</i><sup>2</sup></span></span>。',
+        steps: [
+          { text: '设为日常低速（v = 0.1c），确认 γ ≈ 1.005，牛顿绝对时间近似极其准确！', apply: { beta: 0.1 } },
+          { text: '设为经典考题速度 v = 0.6c（γ = 1.25）和 v = 0.8c（γ = 1.67），观察飞船光钟明显落后。', apply: { beta: 0.8 } },
+          { text: '拖至接近光速 v = 0.94c，观察 γ 曲线陡然攀升，尺缩效应把飞船压扁至原长约 34%。', apply: { beta: 0.94 } }
+        ],
+        errors: [
+          '易错：认为光钟斜线光速变快了！实际上光速永远是 c，变长的是光子走过的路程，因此时间间隔拉长。',
+          '“尺缩”只发生在沿相对运动方向上，垂直于运动方向的镜距 H 保持不变。',
+          '质能方程 ΔE = Δmc² 中质量必须使用国际单位 kg。'
+        ],
+        tableCols: ['速度比 v/c', '洛伦兹因子 γ', '飞船钟走 (s)', '地面钟走 (s)', '尺缩比例 L/L₀', '1g 质能参考']
+      }
+    };
+
+    // ==================== 5. PHYSICS SIMULATION ENGINE (HiDPI + Theme-Aware Canvas) ====================
+    function getTheme() {
+      const cs = getComputedStyle(document.documentElement);
+      const get = (name, fb) => cs.getPropertyValue(name).trim() || fb;
+      return {
+        bg: get('--content', '#f8fafc'),
+        card: get('--card', '#ffffff'),
+        fg: get('--foreground', '#0f172a'),
+        muted: get('--muted-foreground', '#64748b'),
+        border: get('--border', '#e2e8f0'),
+        primary: get('--primary', '#2563eb'),
+        success: get('--success', '#16a34a'),
+        warning: get('--warning', '#d97706'),
+        error: get('--error', '#dc2626'),
+        c1: get('--chart-1', '#2563eb'),
+        c2: get('--chart-2', '#e11d48'),
+        c3: get('--chart-3', '#059669'),
+        c4: get('--chart-4', '#d97706'),
+        c5: get('--chart-5', '#0891b2')
+      };
+    }
+
+    function withAlpha(ctx, alpha, drawFn) {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      drawFn();
+      ctx.restore();
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, lw = 2, head = 7) {
+      const dx = x2 - x1, dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 2) return;
+      const ang = Math.atan2(dy, dx);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = lw;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - head * Math.cos(ang - 0.42), y2 - head * Math.sin(ang - 0.42));
+      ctx.lineTo(x2 - head * Math.cos(ang + 0.42), y2 - head * Math.sin(ang + 0.42));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const labs = {
+      activeLabId: 'lab1',
+      playing: true,
+      slowMo: false,
+      simTime: 0,
+      lastTs: 0,
+      rafId: null,
+      records: {}, // per labId array of row arrays
+
+      state: {
+        lab1: { d: 0.04, v0: 0.5, a: 1.0, x: 0, gateTriggered: false, gateEnd: false, tEnter: 0, tExit: 0, vMeas: 0, vTrue: 0 },
+        lab2: { mode: 'kinematics', v0: 12, a: -3, g: 9.8, t: 0, hist: [] },
+        lab3: { mode: 'vector', f1: 6, f2: 8, theta: 90, alpha: 28, mu: 0.45, slideX: 0, slideV: 0 },
+        lab4: { mode: 'cart', mass: 1.5, force: 4.0, friction: 0, x: 0, v: 0, t: 0, plotPoints: [] },
+        lab5: { mode: 'projectile', v0: 14, height: 22, radius: 1.5, omega: 2.6, t: 0, trail: [], ang: 0 },
+        lab6: { radiusScale: 1.25, ang: 0, transfer: null, sweepHist: [] },
+        lab7: { angleDeg: 60, damping: false, theta: Math.PI/3, omega: 0, t: 0, hist: [], heat: 0, e0: 0 },
+        lab8: { beta: 0.8, t: 0, yA: 0, dirA: 1, tA: 0, yB: 0, dirB: 1, tB: 0, xShip: 0, trailB: [] }
+      },
+
+      init() {
+        this.bindThemeAndResize();
+        this.renderLabPills();
+        this.loadLab(this.activeLabId, null, false);
+        this.lastTs = performance.now();
+        const loop = (ts) => {
+          const rawDt = Math.min(0.05, Math.max(0.001, (ts - this.lastTs) / 1000));
+          this.lastTs = ts;
+          const dt = this.playing ? rawDt * (this.slowMo ? 0.4 : 1.0) : 0;
+          if (dt > 0) this.step(dt);
+          this.renderCanvases();
+          this.updateLiveReadouts();
+          this.rafId = requestAnimationFrame(loop);
+        };
+        this.rafId = requestAnimationFrame(loop);
+      },
+
+      bindThemeAndResize() {
+        window.addEventListener('themechange', () => this.renderCanvases());
+        window.addEventListener('resize', () => this.renderCanvases());
+      },
+
+      renderLabPills() {
+        const el = document.getElementById('lab-selector-pills');
+        el.innerHTML = CHAPTERS.map(ch => {
+          const doc = LAB_DOCS[ch.labId];
+          const active = this.activeLabId === ch.labId;
+          return `<button type="button" onclick="labs.loadLab('${ch.labId}')" class="btn-press px-3 py-1.5 rounded-xl text-xs whitespace-nowrap border ${active ? 'active-chip' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]'}">${ch.short} · ${doc.title.split('与')[0].split('（')[0]}</button>`;
+        }).join('');
+      },
+
+      loadLab(labId, preset = null, resetView = true) {
+        this.activeLabId = labId;
+        const st = this.state[labId];
+        if (preset) {
+          Object.keys(preset).forEach(k => {
+            if (k === 'triggerTransfer') return;
+            if (k in st) st[k] = preset[k];
+          });
+        }
+        this.reset(false);
+        if (preset && preset.triggerTransfer && labId === 'lab6') {
+          this.triggerSpecial();
+        }
+        this.renderLabPills();
+        this.renderLabDocs();
+        this.renderControls();
+        this.renderSubmodes();
+        this.renderDataTable();
+        this.updatePlayButtons();
+        if (resetView) this.renderCanvases();
+      },
+
+      reset(redraw = true) {
+        this.simTime = 0;
+        const id = this.activeLabId;
+        const s = this.state[id];
+        if (id === 'lab1') {
+          s.x = 0; s.gateTriggered = false; s.gateEnd = false; s.tEnter = 0; s.tExit = 0; s.vMeas = 0; s.vTrue = s.v0;
+        } else if (id === 'lab2') {
+          s.t = 0; s.hist = [];
+        } else if (id === 'lab3') {
+          s.slideX = 0; s.slideV = 0;
+        } else if (id === 'lab4') {
+          s.x = 0; s.v = 0; s.t = 0;
+        } else if (id === 'lab5') {
+          s.t = 0; s.trail = []; s.ang = 0;
+        } else if (id === 'lab6') {
+          s.ang = 0; s.transfer = null; s.sweepHist = [];
+        } else if (id === 'lab7') {
+          s.theta = (s.angleDeg * Math.PI) / 180;
+          s.omega = 0; s.t = 0; s.heat = 0; s.hist = [];
+          s.e0 = 1.0 * 9.8 * 1.2 * (1 - Math.cos(s.theta));
+        } else if (id === 'lab8') {
+          s.t = 0; s.yA = 0; s.dirA = 1; s.tA = 0; s.yB = 0; s.dirB = 1; s.tB = 0; s.xShip = 0; s.trailB = [];
+        }
+        if (redraw) this.renderCanvases();
+      },
+
+      togglePlay() {
+        this.playing = !this.playing;
+        this.updatePlayButtons();
+      },
+
+      toggleSlow() {
+        this.slowMo = !this.slowMo;
+        this.updatePlayButtons();
+      },
+
+      updatePlayButtons() {
+        const label = this.playing ? '暂停' : '继续播放';
+        ['mini-play-btn', 'full-play-btn'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = label;
+        });
+        ['mini-slow-btn', 'full-slow-btn'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.classList.toggle('active-chip', this.slowMo);
+        });
+        const actBtn = document.getElementById('full-action-btn');
+        if (actBtn) {
+          if (this.activeLabId === 'lab6') {
+            actBtn.classList.remove('hidden');
+            actBtn.textContent = '点火加速变轨至高轨';
+          } else {
+            actBtn.classList.add('hidden');
+          }
+        }
+      },
+
+      triggerSpecial() {
+        if (this.activeLabId === 'lab6') {
+          const s = this.state.lab6;
+          s.transfer = { r1: Math.min(1.4, s.radiusScale), r2: 2.25, phase: 'elliptic', t: 0, theta: 0 };
+          s.ang = 0;
+          this.playing = true;
+          this.updatePlayButtons();
+        }
+      },
+
+      setParam(key, val, autoReset = false, isToggle = false) {
+        const s = this.state[this.activeLabId];
+        s[key] = val;
+        if (autoReset) this.reset(false);
+        if (isToggle) {
+          this.renderControls();
+        } else {
+          const def = this.getControlDefs().find(d => d.key === key);
+          if (def) {
+            document.querySelectorAll(`[data-param-disp="${key}"]`).forEach(el => {
+              el.textContent = def.disp;
+            });
+          }
+        }
+        this.renderCanvases();
+      },
+
+      setMode(mode) {
+        this.state[this.activeLabId].mode = mode;
+        this.reset(false);
+        this.renderSubmodes();
+        this.renderControls();
+        this.renderCanvases();
+      },
+
+      renderSubmodes() {
+        const el = document.getElementById('full-lab-submodes');
+        const miniChip = document.getElementById('mini-lab-mode-chip');
+        const id = this.activeLabId;
+        const defs = {
+          lab2: [['kinematics', '匀变速/刹车'], ['freefall', '自由落体对比']],
+          lab3: [['vector', '平行四边形合成'], ['incline', '斜面受力分解']],
+          lab4: [['cart', 'DIS 小车探究'], ['elevator', '电梯超失重']],
+          lab5: [['projectile', '平抛运动分解'], ['circular', '匀速圆周向心力']]
+        };
+        if (defs[id]) {
+          const cur = this.state[id].mode;
+          el.classList.remove('hidden');
+          el.innerHTML = defs[id].map(([m, lbl]) =>
+            `<button type="button" onclick="labs.setMode('${m}')" class="btn-press px-2.5 py-1 rounded-lg text-xs whitespace-nowrap ${cur === m ? 'active-tab' : 'text-[var(--muted-foreground)]'}">${lbl}</button>`
+          ).join('');
+          const curLbl = (defs[id].find(x => x[0] === cur) || ['', ''])[1];
+          miniChip.textContent = curLbl;
+        } else {
+          el.classList.add('hidden');
+          el.innerHTML = '';
+          miniChip.textContent = '实时仿真';
+        }
+      },
+
+      getControlDefs() {
+        const id = this.activeLabId, s = this.state[id];
+        if (id === 'lab1') return [
+          { key: 'd', label: '挡光片宽度 d', min: 0.01, max: 0.08, step: 0.005, val: s.d, disp: `${(s.d*100).toFixed(1)} cm`, reset: true },
+          { key: 'v0', label: '初始速度 v₀', min: 0.1, max: 1.8, step: 0.1, val: s.v0, disp: `${s.v0.toFixed(1)} m/s`, reset: true },
+          { key: 'a', label: '加速度 a', min: 0, max: 2.5, step: 0.1, val: s.a, disp: `${s.a.toFixed(1)} m/s²`, reset: true }
+        ];
+        if (id === 'lab2') {
+          if (s.mode === 'freefall') return [
+            { key: 'g', label: '重力加速度 g', min: 1.6, max: 15, step: 0.2, val: s.g, disp: `${s.g.toFixed(1)} m/s²`, reset: true }
+          ];
+          return [
+            { key: 'v0', label: '初速度 v₀', min: 0, max: 20, step: 1, val: s.v0, disp: `${s.v0} m/s`, reset: true },
+            { key: 'a', label: '加速度 a', min: -6, max: 6, step: 0.5, val: s.a, disp: `${s.a.toFixed(1)} m/s²`, reset: true }
+          ];
+        }
+        if (id === 'lab3') {
+          if (s.mode === 'vector') return [
+            { key: 'f1', label: '分力 F₁', min: 2, max: 12, step: 0.5, val: s.f1, disp: `${s.f1.toFixed(1)} N`, reset: false },
+            { key: 'f2', label: '分力 F₂', min: 2, max: 12, step: 0.5, val: s.f2, disp: `${s.f2.toFixed(1)} N`, reset: false },
+            { key: 'theta', label: '夹角 θ', min: 0, max: 180, step: 5, val: s.theta, disp: `${s.theta}°`, reset: false }
+          ];
+          return [
+            { key: 'alpha', label: '斜面倾角 α', min: 5, max: 55, step: 1, val: s.alpha, disp: `${s.alpha}°`, reset: true },
+            { key: 'mu', label: '动摩擦因数 μ', min: 0.1, max: 0.9, step: 0.05, val: s.mu, disp: `${s.mu.toFixed(2)}`, reset: true }
+          ];
+        }
+        if (id === 'lab4') {
+          if (s.mode === 'elevator') return [
+            { key: 'mass', label: '人体质量 m/20', min: 1.5, max: 4.5, step: 0.5, val: s.mass, disp: `${Math.round(s.mass*20)} kg`, reset: false },
+            { key: 'force', label: '电梯加速度 a', min: -9.8, max: 6, step: 0.5, val: s.force, disp: `${s.force.toFixed(1)} m/s²`, reset: false }
+          ];
+          return [
+            { key: 'mass', label: '小车质量 M', min: 0.5, max: 3.0, step: 0.25, val: s.mass, disp: `${s.mass.toFixed(2)} kg`, reset: true },
+            { key: 'force', label: '传感器拉力 F', min: 0.5, max: 8.0, step: 0.5, val: s.force, disp: `${s.force.toFixed(1)} N`, reset: true },
+            { key: 'friction', label: '未平衡摩擦', min: 0, max: 1, step: 1, val: s.friction, disp: s.friction ? '开启(1.5N)' : '已平衡', reset: true }
+          ];
+        }
+        if (id === 'lab5') {
+          if (s.mode === 'circular') return [
+            { key: 'radius', label: '圆周半径 r', min: 0.8, max: 2.2, step: 0.1, val: s.radius, disp: `${s.radius.toFixed(1)} m`, reset: false },
+            { key: 'omega', label: '角速度 ω', min: 0.8, max: 4.5, step: 0.2, val: s.omega, disp: `${s.omega.toFixed(1)} rad/s`, reset: false }
+          ];
+          return [
+            { key: 'v0', label: '水平初速 v₀', min: 5, max: 25, step: 1, val: s.v0, disp: `${s.v0} m/s`, reset: true },
+            { key: 'height', label: '平台高度 h', min: 5, max: 45, step: 1, val: s.height, disp: `${s.height} m`, reset: true }
+          ];
+        }
+        if (id === 'lab6') return [
+          { key: 'radiusScale', label: '轨道半径 r / R地', min: 1.05, max: 2.35, step: 0.05, val: s.radiusScale, disp: `${s.radiusScale.toFixed(2)} R`, reset: false }
+        ];
+        if (id === 'lab7') return [
+          { key: 'angleDeg', label: '初始释放角 θ₀', min: 20, max: 95, step: 5, val: s.angleDeg, disp: `${s.angleDeg}°`, reset: true },
+          { key: 'damping', label: '空气阻力耗散', min: 0, max: 1, step: 1, val: s.damping ? 1 : 0, disp: s.damping ? '开启阻尼' : '理想守恒', reset: true }
+        ];
+        if (id === 'lab8') return [
+          { key: 'beta', label: '飞船速度 v / c', min: 0.0, max: 0.94, step: 0.02, val: s.beta, disp: `${s.beta.toFixed(2)} c`, reset: true }
+        ];
+        return [];
+      },
+
+      renderControls() {
+        const defs = this.getControlDefs();
+        const makeHTML = (compact) => defs.map(d => {
+          const isToggle = d.key === 'friction' || d.key === 'damping';
+          if (isToggle) {
+            const on = !!d.val;
+            return `<div class="flex items-center justify-between gap-2 text-xs">
+              <span class="text-[var(--muted-foreground)]">${d.label}</span>
+              <button type="button" onclick="labs.setParam('${d.key}', ${d.key === 'damping' ? (!on) : (on ? 0 : 1)}, ${d.reset}, true)" class="btn-press px-2.5 py-1 rounded-lg border text-xs font-medium ${on ? 'active-chip' : 'border-[var(--border)] bg-[var(--background)]'}">${d.disp}</button>
+            </div>`;
+          }
+          return `<label class="block space-y-1 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[var(--muted-foreground)]">${d.label}</span>
+              <span data-param-disp="${d.key}" class="font-semibold tabular-nums">${d.disp}</span>
+            </div>
+            <input type="range" class="phy-slider w-full" min="${d.min}" max="${d.max}" step="${d.step}" value="${d.val}"
+              oninput="labs.setParam('${d.key}', parseFloat(this.value), ${d.reset}, false)" />
+          </label>`;
+        }).join('');
+
+        const mini = document.getElementById('mini-lab-controls');
+        const full = document.getElementById('full-lab-controls');
+        if (mini) mini.innerHTML = makeHTML(true);
+        if (full) full.innerHTML = makeHTML(false);
+      },
+
+      renderLabDocs() {
+        const doc = LAB_DOCS[this.activeLabId];
+        const ch = chMap[doc.ch];
+        document.getElementById('mini-lab-title').textContent = doc.title;
+        document.getElementById('mini-lab-tip').textContent = doc.tip;
+        document.getElementById('full-lab-title').textContent = doc.title;
+        document.getElementById('full-lab-chapter').textContent = `第${ch.num}章 · ${ch.title}`;
+        document.getElementById('doc-purpose').textContent = doc.purpose;
+        document.getElementById('doc-apparatus').textContent = doc.apparatus;
+        document.getElementById('doc-principle').innerHTML = doc.principle;
+        document.getElementById('doc-steps').innerHTML = doc.steps.map((st, idx) =>
+          `<button type="button" onclick="labs.applyDocStep(${idx})" class="btn-press w-full text-left p-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)] text-xs leading-relaxed flex gap-2">
+            <span class="shrink-0 w-5 h-5 rounded-full flex items-center justify-center font-bold text-[11px]" style="background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary);">${idx + 1}</span>
+            <span>${st.text}</span>
+          </button>`
+        ).join('');
+        document.getElementById('doc-errors').innerHTML = doc.errors.map(e => `<li>${e}</li>`).join('');
+      },
+
+      applyDocStep(idx) {
+        const doc = LAB_DOCS[this.activeLabId];
+        const st = doc.steps[idx];
+        if (!st) return;
+        this.loadLab(this.activeLabId, st.apply || (st.triggerTransfer ? { triggerTransfer: true } : null), true);
+        if (st.triggerTransfer) this.triggerSpecial();
+        this.playing = true;
+        this.updatePlayButtons();
+        // Highlight clicked step subtly
+        document.querySelectorAll('#doc-steps > button').forEach((b, i) => {
+          b.classList.toggle('step-active', i === idx);
+        });
+      },
+
+      // ---- Physics Stepping ----
+      step(dt) {
+        this.simTime += dt;
+        const id = this.activeLabId, s = this.state[id];
+
+        if (id === 'lab1') {
+          const trackLen = 1.6;
+          const gatePos = 0.85;
+          const prevX = s.x;
+          s.x += (s.v0 + s.a * this.simTime) * dt;
+          if (!s.gateTriggered && s.x >= gatePos) {
+            s.gateTriggered = true;
+            s.tEnter = this.simTime;
+            s.vTrue = s.v0 + s.a * this.simTime;
+          }
+          if (s.gateTriggered && !s.gateEnd && s.x >= gatePos + s.d) {
+            s.gateEnd = true;
+            s.tExit = this.simTime;
+            const exactDt = Math.max(0.001, (Math.sqrt(s.vTrue*s.vTrue + 2*s.a*s.d) - s.vTrue) / (s.a || 1e-6));
+            s.vMeas = s.a === 0 ? s.v0 : s.d / exactDt;
+          }
+          if (s.x > trackLen) this.reset(false);
+        } else if (id === 'lab2') {
+          if (s.mode === 'freefall') {
+            s.t += dt;
+            const tMax = Math.sqrt(2 * 30 / s.g);
+            if (s.t > tMax + 1.0) s.t = 0;
+          } else {
+            s.t += dt;
+            const tStop = s.a < 0 ? (-s.v0 / s.a) : 999;
+            const tEff = Math.min(s.t, tStop);
+            const v = s.v0 + s.a * tEff;
+            const x = s.v0 * tEff + 0.5 * s.a * tEff * tEff;
+            if (s.hist.length === 0 || s.t - s.hist[s.hist.length - 1].t > 0.08) {
+              if (s.t <= 6.0) s.hist.push({ t: s.t, x, v });
+            }
+            if (s.t > Math.min(6.4, Math.max(4.5, tStop + 1.2))) {
+              s.t = 0; s.hist = [];
+            }
+          }
+        } else if (id === 'lab3') {
+          if (s.mode === 'incline') {
+            const rad = s.alpha * Math.PI / 180;
+            const gComp = 9.8 * Math.sin(rad);
+            const fMax = s.mu * 9.8 * Math.cos(rad);
+            if (gComp > fMax) {
+              const a = gComp - fMax;
+              s.slideV += a * dt;
+              s.slideX += s.slideV * dt * 0.25;
+              if (s.slideX > 1.0) { s.slideX = 0; s.slideV = 0; }
+            } else {
+              s.slideX = 0; s.slideV = 0;
+            }
+          }
+        } else if (id === 'lab4') {
+          if (s.mode === 'cart') {
+            const fFric = s.friction ? 1.5 : 0;
+            const fNet = Math.max(0, s.force - fFric);
+            const a = fNet / s.mass;
+            s.v += a * dt;
+            s.x += s.v * dt * 0.28;
+            s.t += dt;
+            if (s.x > 1.0 || s.t > 4.2) { s.x = 0; s.v = 0; s.t = 0; }
+          }
+        } else if (id === 'lab5') {
+          if (s.mode === 'circular') {
+            s.ang = (s.ang + s.omega * dt) % (Math.PI * 2);
+          } else {
+            const g = 9.8;
+            const tMax = Math.sqrt(2 * s.height / g);
+            s.t += dt;
+            const tc = Math.min(s.t, tMax);
+            const x = s.v0 * tc;
+            const y = 0.5 * g * tc * tc;
+            if (s.trail.length === 0 || tc - s.trail[s.trail.length-1].t > 0.06) {
+              s.trail.push({ t: tc, x, y });
+            }
+            if (s.t > tMax + 0.9) { s.t = 0; s.trail = []; }
+          }
+        } else if (id === 'lab6') {
+          if (s.transfer) {
+            const tr = s.transfer;
+            const aSemi = (tr.r1 + tr.r2) / 2;
+            const e = (tr.r2 - tr.r1) / (tr.r2 + tr.r1);
+            const p = aSemi * (1 - e * e);
+            if (tr.phase === 'elliptic') {
+              const r = p / (1 + e * Math.cos(tr.theta));
+              const dTheta = 1.65 / (r * r);
+              tr.theta += dTheta * dt;
+              if (tr.theta >= Math.PI) {
+                tr.theta = Math.PI;
+                tr.phase = 'high';
+                s.radiusScale = tr.r2;
+                s.ang = Math.PI;
+              }
+            } else {
+              const w = 1.35 / Math.pow(s.radiusScale, 1.5);
+              s.ang = (s.ang + w * dt) % (Math.PI * 2);
+            }
+          } else {
+            const w = 1.35 / Math.pow(s.radiusScale, 1.5);
+            s.ang = (s.ang + w * dt) % (Math.PI * 2);
+          }
+        } else if (id === 'lab7') {
+          const g = 9.8, L = 1.2, m = 1.0;
+          const damp = s.damping ? 0.28 : 0.0;
+          const alpha = -(g / L) * Math.sin(s.theta) - damp * s.omega;
+          s.omega += alpha * dt;
+          s.theta += s.omega * dt;
+          s.t += dt;
+          const ek = 0.5 * m * Math.pow(s.omega * L, 2);
+          const ep = m * g * L * (1 - Math.cos(s.theta));
+          s.heat = Math.max(0, s.e0 - (ek + ep));
+          if (s.hist.length === 0 || s.t - s.hist[s.hist.length - 1].t > 0.04) {
+            s.hist.push({ t: s.t, ek, ep, e: ek + ep });
+            if (s.hist.length > 120) s.hist.shift();
+          }
+        } else if (id === 'lab8') {
+          const beta = s.beta;
+          const cSim = 1.0; // vertical height = 0.5 units, round-trip = 1.0s proper
+          // Clock A (stationary)
+          s.yA += s.dirA * cSim * dt;
+          if (s.yA >= 1) { s.yA = 1; s.dirA = -1; }
+          if (s.yA <= 0) { s.yA = 0; s.dirA = 1; s.tA += 0.5; }
+          s.t += dt;
+          // Clock B (moving at beta*c): vertical speed vy = sqrt(1 - beta^2)
+          const vy = Math.sqrt(Math.max(0.02, 1 - beta * beta)) * cSim;
+          s.yB += s.dirB * vy * dt;
+          if (s.yB >= 1) { s.yB = 1; s.dirB = -1; }
+          if (s.yB <= 0) { s.yB = 0; s.dirB = 1; s.tB += 0.5; }
+          s.xShip = (s.xShip + beta * 0.55 * dt) % 1.0;
+          s.trailB.push({ x: s.xShip, y: s.yB });
+          if (s.trailB.length > 75) s.trailB.shift();
+          if (s.xShip < 0.02 && s.trailB.length > 20) s.trailB = [{ x: s.xShip, y: s.yB }];
+        }
+      },
+
+      // ---- Readouts & Telemetry ----
+      getReadouts() {
+        const id = this.activeLabId, s = this.state[id];
+        if (id === 'lab1') {
+          const dCm = s.d * 100;
+          const vGate = Math.sqrt(s.v0 * s.v0 + 2 * s.a * 0.85);
+          const dtTheo = s.a === 0 ? s.d / s.v0 : (Math.sqrt(vGate*vGate + 2*s.a*s.d) - vGate) / s.a;
+          const vMeas = s.d / dtTheo;
+          const err = ((vMeas - vGate) / vGate) * 100;
+          return [
+            ['光电门真实瞬速', `${vGate.toFixed(3)} m/s`, 'var(--success)'],
+            ['遮光平均 v测', `${vMeas.toFixed(3)} m/s`, 'var(--primary)'],
+            ['挡光时间 Δt', `${(dtTheo*1000).toFixed(1)} ms`, 'var(--foreground)'],
+            ['系统误差', `+${err.toFixed(2)} %`, err > 5 ? 'var(--warning)' : 'var(--success)']
+          ];
+        }
+        if (id === 'lab2') {
+          if (s.mode === 'freefall') {
+            const tMax = Math.sqrt(2 * 30 / s.g);
+            const tc = Math.min(s.t, tMax);
+            return [
+              ['下落时间 t', `${tc.toFixed(2)} s`, 'var(--primary)'],
+              ['真空下落 y', `${(0.5*s.g*tc*tc).toFixed(1)} m`, 'var(--success)'],
+              ['瞬时速度 v', `${(s.g*tc).toFixed(1)} m/s`, 'var(--foreground)'],
+              ['Δx = gT²(T=0.5s)', `${(s.g*0.25).toFixed(2)} m`, 'var(--chart-2)']
+            ];
+          }
+          const tStop = s.a < 0 ? (-s.v0 / s.a) : 999;
+          const tc = Math.min(s.t, tStop);
+          const v = s.v0 + s.a * tc;
+          const x = s.v0 * tc + 0.5 * s.a * tc * tc;
+          return [
+            ['当前时刻 t', `${s.t.toFixed(2)} s`, 'var(--foreground)'],
+            ['瞬时速度 v', `${v.toFixed(2)} m/s`, 'var(--primary)'],
+            ['累计位移 x', `${x.toFixed(2)} m`, 'var(--success)'],
+            [s.a < 0 ? '停稳时刻 t停' : '加速度 a', s.a < 0 ? `${tStop.toFixed(2)} s` : `${s.a.toFixed(1)} m/s²`, 'var(--warning)']
+          ];
+        }
+        if (id === 'lab3') {
+          if (s.mode === 'vector') {
+            const rad = s.theta * Math.PI / 180;
+            const F = Math.sqrt(s.f1*s.f1 + s.f2*s.f2 + 2*s.f1*s.f2*Math.cos(rad));
+            const phi = Math.atan2(s.f2*Math.sin(rad), s.f1 + s.f2*Math.cos(rad)) * 180 / Math.PI;
+            return [
+              ['合力大小 F', `${F.toFixed(2)} N`, 'var(--primary)'],
+              ['与 F₁ 夹角 φ', `${phi.toFixed(1)} °`, 'var(--foreground)'],
+              ['最大可能值', `${(s.f1+s.f2).toFixed(1)} N`, 'var(--muted-foreground)'],
+              ['最小可能值', `${Math.abs(s.f1-s.f2).toFixed(1)} N`, 'var(--muted-foreground)']
+            ];
+          }
+          const rad = s.alpha * Math.PI / 180;
+          const mg = 10;
+          const gx = mg * Math.sin(rad);
+          const gy = mg * Math.cos(rad);
+          const fMax = s.mu * gy;
+          const sliding = gx > fMax;
+          return [
+            ['下滑分力 mg·sinα', `${gx.toFixed(2)} N`, 'var(--chart-2)'],
+            ['支持力 N', `${gy.toFixed(2)} N`, 'var(--success)'],
+            ['当前摩擦力 f', `${(sliding ? fMax : gx).toFixed(2)} N`, sliding ? 'var(--warning)' : 'var(--primary)'],
+            ['运动状态', sliding ? '滑动加速中' : '静摩擦平衡', sliding ? 'var(--warning)' : 'var(--success)']
+          ];
+        }
+        if (id === 'lab4') {
+          if (s.mode === 'elevator') {
+            const m = Math.round(s.mass * 20);
+            const g = 9.8;
+            const N = m * (g + s.force);
+            const stateTxt = s.force > 0.1 ? '超重' : (s.force <= -9.7 ? '完全失重' : (s.force < -0.1 ? '失重' : '正常重力'));
+            return [
+              ['真实重力 mg', `${(m*g).toFixed(0)} N`, 'var(--foreground)'],
+              ['体重计视重 N', `${Math.max(0, N).toFixed(0)} N`, 'var(--primary)'],
+              ['表观质量', `${Math.max(0, N/g).toFixed(1)} kg`, 'var(--chart-2)'],
+              ['状态判定', stateTxt, s.force > 0.1 ? 'var(--warning)' : (s.force < -0.1 ? 'var(--error)' : 'var(--success)')]
+            ];
+          }
+          const fFric = s.friction ? 1.5 : 0;
+          const a = Math.max(0, s.force - fFric) / s.mass;
+          return [
+            ['合外力 F合', `${Math.max(0, s.force - fFric).toFixed(2)} N`, 'var(--primary)'],
+            ['实测加速度 a', `${a.toFixed(2)} m/s²`, 'var(--success)'],
+            ['质量倒数 1/M', `${(1/s.mass).toFixed(2)} kg⁻¹`, 'var(--foreground)'],
+            ['摩擦补偿', s.friction ? '欠平衡(-1.5N)' : '已平衡', s.friction ? 'var(--warning)' : 'var(--success)']
+          ];
+        }
+        if (id === 'lab5') {
+          if (s.mode === 'circular') {
+            const m = 1.0;
+            const v = s.omega * s.radius;
+            const an = s.omega * s.omega * s.radius;
+            return [
+              ['线速度 v', `${v.toFixed(2)} m/s`, 'var(--primary)'],
+              ['向心加速度 aₙ', `${an.toFixed(2)} m/s²`, 'var(--chart-2)'],
+              ['向心力 Fₙ(1kg)', `${(m*an).toFixed(2)} N`, 'var(--success)'],
+              ['周期 T', `${(2*Math.PI/s.omega).toFixed(2)} s`, 'var(--foreground)']
+            ];
+          }
+          const tMax = Math.sqrt(2 * s.height / 9.8);
+          const xMax = s.v0 * tMax;
+          const vy = 9.8 * tMax;
+          const theta = Math.atan2(vy, s.v0) * 180 / Math.PI;
+          return [
+            ['总飞行时间 t', `${tMax.toFixed(2)} s`, 'var(--primary)'],
+            ['水平射程 x', `${xMax.toFixed(1)} m`, 'var(--success)'],
+            ['落地竖速 v_y', `${vy.toFixed(1)} m/s`, 'var(--chart-2)'],
+            ['落地速度偏角 θ', `${theta.toFixed(1)} °`, 'var(--foreground)']
+          ];
+        }
+        if (id === 'lab6') {
+          const r = s.transfer && s.transfer.phase === 'elliptic'
+            ? (() => {
+              const tr = s.transfer, a = (tr.r1 + tr.r2)/2, e = (tr.r2 - tr.r1)/(tr.r2 + tr.r1);
+              return (a*(1-e*e))/(1 + e*Math.cos(tr.theta));
+            })()
+            : s.radiusScale;
+          const v = 7.91 / Math.sqrt(r);
+          const T = 84.5 * Math.pow(s.radiusScale, 1.5);
+          const an = 9.81 / (r * r);
+          const kepler = Math.pow(s.radiusScale, 3) / Math.pow(T / 84.5, 2);
+          return [
+            ['当前半径 r/R地', `${r.toFixed(2)} R`, 'var(--primary)'],
+            ['运行线速度 v', `${v.toFixed(2)} km/s`, 'var(--success)'],
+            ['圆轨道周期 T', `${T.toFixed(1)} min`, 'var(--foreground)'],
+            ['r³/T² 校验值', `${kepler.toFixed(3)}`, 'var(--chart-2)']
+          ];
+        }
+        if (id === 'lab7') {
+          const m = 1.0, g = 9.8, L = 1.2;
+          const ek = 0.5 * m * Math.pow(s.omega * L, 2);
+          const ep = m * g * L * (1 - Math.cos(s.theta));
+          const vMax = Math.sqrt(2 * s.e0 / m);
+          return [
+            ['当前动能 Ek', `${ek.toFixed(2)} J`, 'var(--chart-1)'],
+            ['重力势能 Ep', `${ep.toFixed(2)} J`, 'var(--chart-3)'],
+            ['机械能 E总', `${(ek+ep).toFixed(2)} J`, 'var(--primary)'],
+            ['耗散内能 Q', `${s.heat.toFixed(2)} J`, s.heat > 0.05 ? 'var(--warning)' : 'var(--muted-foreground)']
+          ];
+        }
+        if (id === 'lab8') {
+          const gamma = 1 / Math.sqrt(Math.max(0.01, 1 - s.beta * s.beta));
+          const contract = 1 / gamma;
+          return [
+            ['洛伦兹因子 γ', `${gamma.toFixed(3)}`, 'var(--primary)'],
+            ['飞船时间 Δt₀', `${(s.t / gamma).toFixed(2)} s`, 'var(--chart-2)'],
+            ['地面时间 Δt', `${s.t.toFixed(2)} s`, 'var(--success)'],
+            ['尺缩比例 L/L₀', `${(contract*100).toFixed(1)} %`, 'var(--warning)']
+          ];
+        }
+        return [];
+      },
+
+      updateLiveReadouts() {
+        const items = this.getReadouts();
+        const mini = document.getElementById('mini-lab-readouts');
+        const full = document.getElementById('full-lab-readouts');
+        const render = (arr) => arr.map(([k, v, col]) =>
+          `<div class="rounded-xl border border-[var(--border)] bg-[var(--background)] px-2.5 py-2 min-w-0">
+            <div class="text-[11px] text-[var(--muted-foreground)] truncate">${k}</div>
+            <div class="text-xs sm:text-sm font-bold tabular-nums truncate" style="color: ${col};">${v}</div>
+          </div>`
+        ).join('');
+        if (mini) mini.innerHTML = render(items.slice(0, 3));
+        if (full) full.innerHTML = render(items);
+      },
+
+      captureDataPoint() {
+        const id = this.activeLabId, s = this.state[id];
+        if (!this.records[id]) this.records[id] = [];
+        let row = [];
+        if (id === 'lab1') {
+          const vGate = Math.sqrt(s.v0*s.v0 + 2*s.a*0.85);
+          const dt = s.a === 0 ? s.d/s.v0 : (Math.sqrt(vGate*vGate + 2*s.a*s.d) - vGate)/s.a;
+          const vM = s.d / dt;
+          row = [(s.d*100).toFixed(1), s.v0.toFixed(1), s.a.toFixed(1), (dt*1000).toFixed(1), vM.toFixed(3), (((vM-vGate)/vGate)*100).toFixed(2)+'%'];
+        } else if (id === 'lab2') {
+          if (s.mode === 'freefall') {
+            row = ['自由落体', '0.0', s.g.toFixed(1), s.t.toFixed(2), (0.5*s.g*s.t*s.t).toFixed(2), (s.g*s.t).toFixed(2)];
+          } else {
+            const tStop = s.a < 0 ? (-s.v0/s.a) : 999;
+            const tc = Math.min(s.t, tStop);
+            row = ['匀变速', s.v0, s.a.toFixed(1), s.t.toFixed(2), (s.v0*tc+0.5*s.a*tc*tc).toFixed(2), (s.v0+s.a*tc).toFixed(2)];
+          }
+        } else if (id === 'lab3') {
+          if (s.mode === 'vector') {
+            const F = Math.sqrt(s.f1*s.f1 + s.f2*s.f2 + 2*s.f1*s.f2*Math.cos(s.theta*Math.PI/180));
+            row = ['合成', s.f1+' N', s.f2+' N', s.theta+'°', F.toFixed(2)+' N', '余弦定则'];
+          } else {
+            const rad = s.alpha*Math.PI/180, gx = 10*Math.sin(rad), fM = s.mu*10*Math.cos(rad);
+            row = ['斜面', 'μ='+s.mu, 'mg=10N', s.alpha+'°', gx.toFixed(2)+' N', gx>fM ? `滑动 f=${fM.toFixed(2)}` : `静止 f=${gx.toFixed(2)}`];
+          }
+        } else if (id === 'lab4') {
+          if (s.mode === 'elevator') {
+            const m = Math.round(s.mass*20), N = Math.max(0, m*(9.8+s.force));
+            row = ['超失重', m, s.force.toFixed(1)+' m/s²', '—', s.force.toFixed(1), N.toFixed(0)+' N'];
+          } else {
+            const fF = s.friction ? 1.5 : 0;
+            const a = Math.max(0, s.force-fF)/s.mass;
+            row = ['DIS小车', s.mass.toFixed(2), s.force.toFixed(1)+' N', fF.toFixed(1)+' N', a.toFixed(2)+' m/s²', '已采集'];
+            s.plotPoints.push({ F: s.force, a, invM: 1/s.mass });
+          }
+        } else if (id === 'lab5') {
+          if (s.mode === 'circular') {
+            row = ['圆周', 'r='+s.radius, 'ω='+s.omega, 'v='+(s.omega*s.radius).toFixed(2), 'aₙ='+(s.omega*s.omega*s.radius).toFixed(2), 'Fₙ='+(s.omega*s.omega*s.radius).toFixed(2)];
+          } else {
+            const tM = Math.sqrt(2*s.height/9.8);
+            row = ['平抛', 'v₀='+s.v0, 'h='+s.height, 't='+tM.toFixed(2), 'x='+(s.v0*tM).toFixed(1), (Math.atan2(9.8*tM, s.v0)*180/Math.PI).toFixed(1)+'°'];
+          }
+        } else if (id === 'lab6') {
+          const v = 7.91/Math.sqrt(s.radiusScale), T = 84.5*Math.pow(s.radiusScale, 1.5);
+          row = [s.radiusScale.toFixed(2), v.toFixed(2), T.toFixed(1), (9.81/(s.radiusScale*s.radiusScale)).toFixed(2), (Math.pow(s.radiusScale,3)/Math.pow(T/84.5,2)).toFixed(3), s.transfer ? '转移轨' : '圆轨'];
+        } else if (id === 'lab7') {
+          const m = 1, g = 9.8, L = 1.2, ek = 0.5*m*Math.pow(s.omega*L,2), ep = m*g*L*(1-Math.cos(s.theta));
+          row = [s.angleDeg+'°', s.damping ? '有阻力' : '理想', s.e0.toFixed(2), ek.toFixed(2), ep.toFixed(2), (ek+ep).toFixed(2)];
+        } else if (id === 'lab8') {
+          const gm = 1/Math.sqrt(Math.max(0.01, 1-s.beta*s.beta));
+          row = [s.beta.toFixed(2)+' c', gm.toFixed(3), (s.t/gm).toFixed(2), s.t.toFixed(2), (100/gm).toFixed(1)+'%', '9×10¹³ J'];
+        }
+        this.records[id].unshift(row);
+        if (this.records[id].length > 8) this.records[id].pop();
+        this.renderDataTable();
+      },
+
+      clearDataPoints() {
+        this.records[this.activeLabId] = [];
+        if (this.activeLabId === 'lab4') this.state.lab4.plotPoints = [];
+        this.renderDataTable();
+      },
+
+      renderDataTable() {
+        const doc = LAB_DOCS[this.activeLabId];
+        const rows = this.records[this.activeLabId] || [];
+        document.getElementById('data-count-badge').textContent = `${rows.length} 组`;
+        document.getElementById('lab-data-thead').innerHTML = `<tr>${doc.tableCols.map(c => `<th class="py-2 pr-3 font-medium whitespace-nowrap">${c}</th>`).join('')}</tr>`;
+        if (rows.length === 0) {
+          document.getElementById('lab-data-tbody').innerHTML = `<tr><td colspan="${doc.tableCols.length}" class="py-4 text-center text-[var(--muted-foreground)]">尚未采集数据，点击「+ 采集当前数据」记录本次实验参数与测量结果</td></tr>`;
+        } else {
+          document.getElementById('lab-data-tbody').innerHTML = rows.map(r =>
+            `<tr class="border-b border-[var(--border)]/60 last:border-0">${r.map(v => `<td class="py-2 pr-3 tabular-nums whitespace-nowrap">${v}</td>`).join('')}</tr>`
+          ).join('');
+        }
+      },
+
+      // ---- Canvas Drawing Dispatcher ----
+      renderCanvases() {
+        const theme = getTheme();
+        const mini = document.getElementById('mini-lab-canvas');
+        const full = document.getElementById('full-lab-canvas');
+        const cardsVisible = !document.getElementById('view-cards').classList.contains('hidden');
+        const labsVisible = !document.getElementById('view-labs').classList.contains('hidden');
+
+        if (cardsVisible && mini) this.drawToCanvas(mini, theme, true);
+        if (labsVisible && full) this.drawToCanvas(full, theme, false);
+      },
+
+      drawToCanvas(canvas, th, compact) {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 10 || rect.height < 10) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.round(rect.width), h = Math.round(rect.height);
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+        }
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = th.bg;
+        ctx.fillRect(0, 0, w, h);
+
+        const id = this.activeLabId;
+        if (id === 'lab1') this.drawLab1(ctx, w, h, th, compact);
+        else if (id === 'lab2') this.drawLab2(ctx, w, h, th, compact);
+        else if (id === 'lab3') this.drawLab3(ctx, w, h, th, compact);
+        else if (id === 'lab4') this.drawLab4(ctx, w, h, th, compact);
+        else if (id === 'lab5') this.drawLab5(ctx, w, h, th, compact);
+        else if (id === 'lab6') this.drawLab6(ctx, w, h, th, compact);
+        else if (id === 'lab7') this.drawLab7(ctx, w, h, th, compact);
+        else if (id === 'lab8') this.drawLab8(ctx, w, h, th, compact);
+
+        ctx.restore();
+      },
+
+      // --- Lab 1: Photogate ---
+      drawLab1(ctx, w, h, th, compact) {
+        const s = this.state.lab1;
+        const pad = 24;
+        const trackY = compact ? h * 0.62 : h * 0.56;
+        const trackL = pad, trackR = w - pad;
+        const trackW = trackR - trackL;
+        const scale = trackW / 1.6;
+
+        // Subtle ruler ticks
+        ctx.strokeStyle = th.border;
+        ctx.fillStyle = th.muted;
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        for (let i = 0; i <= 8; i++) {
+          const px = trackL + (i / 8) * trackW;
+          ctx.beginPath(); ctx.moveTo(px, trackY + 6); ctx.lineTo(px, trackY + 13); ctx.stroke();
+          if (!compact || i % 2 === 0) ctx.fillText(`${(i*0.2).toFixed(1)}m`, px, trackY + 26);
+        }
+
+        // Track rail
+        ctx.strokeStyle = th.fg;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(trackL, trackY); ctx.lineTo(trackR, trackY); ctx.stroke();
+
+        // Photogate at x = 0.85m
+        const gateX = trackL + 0.85 * scale;
+        ctx.fillStyle = th.card;
+        ctx.strokeStyle = th.border;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(gateX - 10, trackY - 96, 20, 96, 4); ctx.fill(); ctx.stroke();
+        // Infrared beam
+        const blocking = s.x >= 0.85 && s.x <= 0.85 + s.d;
+        ctx.strokeStyle = blocking ? th.error : th.warning;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(gateX, trackY - 76); ctx.lineTo(gateX, trackY - 26); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = blocking ? th.error : th.success;
+        ctx.beginPath(); ctx.arc(gateX, trackY - 84, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = th.fg;
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.fillText('光电门', gateX, trackY - 104);
+
+        // Cart
+        const cartX = trackL + s.x * scale;
+        const cartW = 54, cartH = 26;
+        ctx.fillStyle = th.primary;
+        ctx.beginPath(); ctx.roundRect(cartX - cartW, trackY - cartH - 8, cartW, cartH, 6); ctx.fill();
+        // Wheels
+        ctx.fillStyle = th.fg;
+        ctx.beginPath(); ctx.arc(cartX - 13, trackY - 5, 5.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cartX - 41, trackY - 5, 5.5, 0, Math.PI * 2); ctx.fill();
+        // Blocking flag (width magnified visibly proportional to d)
+        const flagW = Math.max(8, s.d * 340);
+        ctx.fillStyle = th.c2;
+        ctx.fillRect(cartX - flagW, trackY - cartH - 42, flagW, 34);
+        ctx.fillStyle = th.fg;
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.fillText(`d=${(s.d*100).toFixed(1)}cm`, cartX - flagW/2, trackY - cartH - 48);
+
+        // Live velocity arrow
+        const vNow = s.v0 + s.a * this.simTime;
+        drawArrow(ctx, cartX + 4, trackY - 20, cartX + 4 + Math.min(72, vNow * 24), trackY - 20, th.success, 2.4, 7);
+
+        // Ticker tape comparison bar on bottom (full view)
+        if (!compact) {
+          const barY = h - 54;
+          const vGate = Math.sqrt(s.v0*s.v0 + 2*s.a*0.85);
+          const dt = s.a === 0 ? s.d/s.v0 : (Math.sqrt(vGate*vGate + 2*s.a*s.d) - vGate)/s.a;
+          const vMeas = s.d / dt;
+          const maxV = Math.max(2.6, vMeas * 1.15);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = th.muted;
+          ctx.fillText('真实瞬时速度 v真', pad, barY - 12);
+          ctx.fillStyle = th.border; ctx.fillRect(pad + 115, barY - 22, 180, 12);
+          ctx.fillStyle = th.success; ctx.fillRect(pad + 115, barY - 22, (vGate / maxV) * 180, 12);
+          ctx.fillStyle = th.fg; ctx.fillText(`${vGate.toFixed(3)} m/s`, pad + 305, barY - 12);
+
+          ctx.fillStyle = th.muted;
+          ctx.fillText('光电门测量值 v测', pad, barY + 12);
+          ctx.fillStyle = th.border; ctx.fillRect(pad + 115, barY + 2, 180, 12);
+          ctx.fillStyle = th.primary; ctx.fillRect(pad + 115, barY + 2, (vMeas / maxV) * 180, 12);
+          ctx.fillStyle = th.fg; ctx.fillText(`${vMeas.toFixed(3)} m/s`, pad + 305, barY + 12);
+
+          // Tiny ticker tape strip
+          ctx.fillStyle = th.card;
+          ctx.strokeStyle = th.border;
+          ctx.fillRect(pad, 18, trackW, 24); ctx.strokeRect(pad, 18, trackW, 24);
+          ctx.fillStyle = th.fg;
+          ctx.font = '12px system-ui, sans-serif';
+          ctx.fillText('等时打点频闪轨迹 (Δx = aT²)', pad + 6, 13);
+          for (let k = 0; k < 14; k++) {
+            const tk = k * 0.14;
+            const xk = s.v0 * tk + 0.5 * s.a * tk * tk;
+            if (xk > 1.56) break;
+            ctx.beginPath(); ctx.arc(pad + xk * scale, 30, 2.8, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      },
+
+      // --- Lab 2: Kinematics & Free Fall ---
+      drawLab2(ctx, w, h, th, compact) {
+        const s = this.state.lab2;
+        if (s.mode === 'freefall') {
+          const tMax = Math.sqrt(2 * 30 / s.g);
+          const tc = Math.min(s.t, tMax);
+          const topY = 30, botY = h - 30, spanH = botY - topY;
+          const col1 = w * 0.34, col2 = w * 0.66;
+
+          ctx.strokeStyle = th.border;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(col1 - 36, topY - 8, 72, spanH + 16, 10); ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(col2 - 36, topY - 8, 72, spanH + 16, 10); ctx.stroke();
+
+          ctx.fillStyle = th.fg; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('真空牛顿管', col1, topY - 14);
+          ctx.fillText('有空气阻力', col2, topY - 14);
+
+          // Scale ticks
+          ctx.fillStyle = th.muted;
+          for (let m = 0; m <= 30; m += 10) {
+            const yy = topY + (m / 30) * spanH;
+            ctx.fillText(`${m}m`, col1 - 54, yy + 4);
+            ctx.strokeStyle = th.border; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(col1 - 36, yy); ctx.lineTo(col2 + 36, yy); ctx.stroke();
+          }
+
+          // Vacuum iron ball + feather (exact same y)
+          const yVac = 0.5 * s.g * tc * tc;
+          const pyVac = topY + Math.min(1, yVac / 30) * spanH;
+          ctx.fillStyle = th.primary;
+          ctx.beginPath(); ctx.arc(col1 - 12, pyVac, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = th.c2;
+          ctx.beginPath(); ctx.ellipse(col1 + 14, pyVac, 4, 9, 0.3, 0, Math.PI * 2); ctx.fill();
+
+          // Air tube iron ball (almost same) vs feather (dragged)
+          const yIronAir = 0.5 * (s.g * 0.96) * tc * tc;
+          const yFeathAir = Math.min(30, s.g * 0.25 * tc * tc * (1 / (1 + 0.35 * tc)));
+          ctx.fillStyle = th.primary;
+          ctx.beginPath(); ctx.arc(col2 - 12, topY + Math.min(1, yIronAir / 30) * spanH, 8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = th.c2;
+          const fy = topY + Math.min(1, yFeathAir / 30) * spanH;
+          const fx = col2 + 14 + Math.sin(tc * 5) * 6;
+          ctx.beginPath(); ctx.ellipse(fx, fy, 4, 9, Math.sin(tc * 5) * 0.5, 0, Math.PI * 2); ctx.fill();
+
+          // Strobe dots for vacuum
+          for (let k = 1; k <= 5; k++) {
+            const tk = k * (tMax / 5);
+            if (tk > tc) break;
+            const yk = topY + (0.5 * s.g * tk * tk / 30) * spanH;
+            withAlpha(ctx, 0.35, () => {
+              ctx.fillStyle = th.primary;
+              ctx.beginPath(); ctx.arc(col1 - 12, yk, 3.5, 0, Math.PI * 2); ctx.fill();
+            });
+          }
+          return;
+        }
+
+        // Kinematics mode: split canvas -> top track, bottom v-t and x-t graphs
+        const trackY = compact ? 52 : 66;
+        const pad = 28;
+        const tw = w - pad * 2;
+        const tStop = s.a < 0 ? (-s.v0 / s.a) : 999;
+        const maxX = Math.max(25, s.v0 * 4 + Math.max(0, s.a) * 8);
+
+        ctx.strokeStyle = th.fg; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(pad, trackY); ctx.lineTo(w - pad, trackY); ctx.stroke();
+
+        // Strobe positions
+        for (let k = 0; k < 10; k++) {
+          const tk = k * 0.6;
+          if (tk > s.t || tk > tStop) break;
+          const xk = s.v0 * tk + 0.5 * s.a * tk * tk;
+          const px = pad + Math.min(1, Math.max(0, xk / maxX)) * tw;
+          withAlpha(ctx, 0.6, () => {
+            ctx.fillStyle = th.c2;
+            ctx.beginPath(); ctx.arc(px, trackY - 12, 3.5, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+        const tc = Math.min(s.t, tStop);
+        const curX = s.v0 * tc + 0.5 * s.a * tc * tc;
+        const curV = s.v0 + s.a * tc;
+        const cx = pad + Math.min(1, Math.max(0, curX / maxX)) * tw;
+        ctx.fillStyle = th.primary;
+        ctx.beginPath(); ctx.roundRect(cx - 16, trackY - 26, 32, 20, 5); ctx.fill();
+        drawArrow(ctx, cx, trackY - 34, cx + Math.max(-50, Math.min(55, curV * 2.5)), trackY - 34, th.success, 2.2, 6);
+        ctx.fillStyle = th.muted; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'left';
+        ctx.fillText(s.a < 0 && s.t >= tStop ? '已刹停（静止不倒退）' : `实时位移 x=${curX.toFixed(1)}m`, pad, 20);
+
+        // Graphs area
+        const gTop = compact ? 86 : 114;
+        const gH = h - gTop - 28;
+        const midX = w / 2;
+        const gw = (w - pad * 2 - 28) / 2;
+
+        // Left Graph: v-t
+        const drawAxis = (ox, oy, aw, ah, label) => {
+          ctx.strokeStyle = th.fg; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox, oy + ah); ctx.lineTo(ox + aw, oy + ah); ctx.stroke();
+          ctx.fillStyle = th.fg; ctx.textAlign = 'left'; ctx.fillText(label, ox + 4, oy + 12);
+          ctx.fillStyle = th.muted; ctx.textAlign = 'right'; ctx.fillText('t(s)', ox + aw, oy + ah + 16);
+        };
+
+        const g1x = pad, tMaxGraph = 6;
+        const maxV = Math.max(20, s.v0 + Math.max(0, s.a * 4));
+        drawAxis(g1x, gTop, gw, gH, 'v-t (面积=位移)');
+        // Shaded area under v-t
+        if (s.hist.length > 1) {
+          withAlpha(ctx, 0.18, () => {
+            ctx.fillStyle = th.c1;
+            ctx.beginPath();
+            ctx.moveTo(g1x, gTop + gH);
+            for (const pt of s.hist) {
+              const px = g1x + (pt.t / tMaxGraph) * gw;
+              const py = gTop + gH - Math.max(0, Math.min(1, pt.v / maxV)) * gH;
+              ctx.lineTo(px, py);
+            }
+            const last = s.hist[s.hist.length - 1];
+            ctx.lineTo(g1x + (last.t / tMaxGraph) * gw, gTop + gH);
+            ctx.closePath(); ctx.fill();
+          });
+
+          ctx.strokeStyle = th.c1; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          s.hist.forEach((pt, idx) => {
+            const px = g1x + (pt.t / tMaxGraph) * gw;
+            const py = gTop + gH - Math.max(0, Math.min(1, pt.v / maxV)) * gH;
+            if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        }
+
+        // Right Graph: x-t
+        const g2x = midX + 14;
+        drawAxis(g2x, gTop, gw, gH, 'x-t (斜率=速度)');
+        if (s.hist.length > 1) {
+          ctx.strokeStyle = th.c3; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          s.hist.forEach((pt, idx) => {
+            const px = g2x + (pt.t / tMaxGraph) * gw;
+            const py = gTop + gH - Math.max(0, Math.min(1, pt.x / maxX)) * gH;
+            if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+        }
+      },
+
+      // --- Lab 3: Force Composition / Incline ---
+      drawLab3(ctx, w, h, th, compact) {
+        const s = this.state.lab3;
+        if (s.mode === 'vector') {
+          const ox = w * 0.28, oy = h * 0.78;
+          const unit = Math.min(w, h) * (compact ? 0.052 : 0.056);
+          const rad = (s.theta * Math.PI) / 180;
+          const f1x = s.f1 * unit, f1y = 0;
+          const f2x = s.f2 * Math.cos(rad) * unit, f2y = -s.f2 * Math.sin(rad) * unit;
+          const rx = f1x + f2x, ry = f1y + f2y;
+
+          // Subtle concentric grid rings
+          ctx.strokeStyle = th.border; ctx.lineWidth = 1;
+          for (let r = 4; r <= 16; r += 4) {
+            ctx.beginPath(); ctx.arc(ox, oy, r * unit, Math.PI, Math.PI * 2); ctx.stroke();
+          }
+
+          // Parallelogram dashed edges
+          ctx.setLineDash([5, 4]);
+          ctx.strokeStyle = th.muted; ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(ox + f1x, oy + f1y);
+          ctx.lineTo(ox + rx, oy + ry);
+          ctx.lineTo(ox + f2x, oy + f2y);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Angle arc
+          ctx.strokeStyle = th.warning; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(ox, oy, 26, -rad, 0); ctx.stroke();
+          ctx.fillStyle = th.warning; ctx.font = '12px system-ui, sans-serif';
+          ctx.fillText(`θ=${s.theta}°`, ox + 30, oy - 12);
+
+          // Force vectors
+          drawArrow(ctx, ox, oy, ox + f1x, oy + f1y, th.c1, 2.8, 8);
+          drawArrow(ctx, ox, oy, ox + f2x, oy + f2y, th.c3, 2.8, 8);
+          drawArrow(ctx, ox, oy, ox + rx, oy + ry, th.c2, 3.2, 9);
+
+          // Origin node O
+          ctx.fillStyle = th.fg;
+          ctx.beginPath(); ctx.arc(ox, oy, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.font = '12px system-ui, sans-serif';
+          ctx.fillText('O', ox - 14, oy + 14);
+          ctx.fillStyle = th.c1; ctx.fillText(`F₁=${s.f1.toFixed(1)}N`, ox + f1x * 0.55, oy + 18);
+          ctx.fillStyle = th.c3; ctx.fillText(`F₂=${s.f2.toFixed(1)}N`, ox + f2x - 42, oy + f2y - 6);
+          const F = Math.sqrt(s.f1*s.f1 + s.f2*s.f2 + 2*s.f1*s.f2*Math.cos(rad));
+          ctx.fillStyle = th.c2; ctx.fillText(`F合=${F.toFixed(2)}N`, ox + rx + 8, oy + ry);
+          return;
+        }
+
+        // Incline mode
+        const rad = (s.alpha * Math.PI) / 180;
+        const baseL = w * 0.16, baseR = w * 0.84, baseY = h - 34;
+        const slopeW = baseR - baseL;
+        const rise = Math.min(h - 70, slopeW * Math.tan(rad));
+        const topX = baseR - rise / Math.tan(rad);
+        const topY = baseY - rise;
+
+        // Triangle incline
+        withAlpha(ctx, 0.35, () => {
+          ctx.fillStyle = th.border;
+          ctx.beginPath(); ctx.moveTo(baseL, baseY); ctx.lineTo(baseR, baseY); ctx.lineTo(topX, topY); ctx.closePath(); ctx.fill();
+        });
+        ctx.strokeStyle = th.fg; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(baseL, baseY); ctx.lineTo(baseR, baseY); ctx.lineTo(topX, topY); ctx.closePath(); ctx.stroke();
+
+        // Block position along slope
+        const dist = 0.25 + s.slideX * 0.55;
+        const bx = topX + (baseR - topX) * dist;
+        const by = topY + (baseY - topY) * dist;
+        const sinA = Math.sin(rad), cosA = Math.cos(rad);
+        const cx = bx + sinA * 18, cy = by - cosA * 18;
+
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(rad);
+        ctx.fillStyle = th.primary;
+        ctx.beginPath(); ctx.roundRect(-22, -32, 44, 32, 5); ctx.fill();
+        ctx.restore();
+
+        // Force arrows from block center
+        const lenScale = compact ? 5.2 : 6.8;
+        const mg = 10;
+        const gx = mg * sinA, gy = mg * cosA;
+        const sliding = gx > s.mu * gy;
+        const fric = sliding ? s.mu * gy : gx;
+
+        // Gravity downward
+        drawArrow(ctx, cx, cy, cx, cy + mg * lenScale, th.fg, 2.5, 7);
+        // Normal force perpendicular up-right
+        drawArrow(ctx, cx, cy, cx + sinA * gy * lenScale, cy - cosA * gy * lenScale, th.c3, 2.5, 7);
+        // Friction up slope
+        drawArrow(ctx, cx, cy, cx - cosA * fric * lenScale, cy - sinA * fric * lenScale, th.warning, 2.5, 7);
+        // Gravity parallel component down slope (dashed)
+        ctx.setLineDash([4, 3]);
+        drawArrow(ctx, cx, cy, cx + cosA * gx * lenScale, cy + sinA * gx * lenScale, th.c2, 2.0, 6);
+        ctx.setLineDash([]);
+
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.fillStyle = th.fg; ctx.fillText('mg', cx + 6, cy + mg * lenScale - 2);
+        ctx.fillStyle = th.c3; ctx.fillText('N', cx + sinA * gy * lenScale + 6, cy - cosA * gy * lenScale);
+        ctx.fillStyle = th.warning; ctx.fillText(sliding ? '滑动f' : '静f', cx - cosA * fric * lenScale - 26, cy - sinA * fric * lenScale - 4);
+        ctx.fillStyle = th.fg; ctx.fillText(`α=${s.alpha}°`, baseR - 58, baseY - 10);
+        ctx.fillStyle = sliding ? th.warning : th.success;
+        ctx.fillText(sliding ? '状态：下滑加速 (tanα > μ)' : '状态：静止平衡 (tanα ≤ μ)', 18, 24);
+      },
+
+      // --- Lab 4: Newton's 2nd Law DIS Cart & Elevator ---
+      drawLab4(ctx, w, h, th, compact) {
+        const s = this.state.lab4;
+        if (s.mode === 'elevator') {
+          const shaftX = w * 0.36, shaftW = Math.min(180, w * 0.42);
+          const cabH = h * 0.62;
+          const cabY = h * 0.18 + Math.sin(this.simTime * 2) * (s.force === 0 ? 0 : 12);
+          ctx.strokeStyle = th.border; ctx.lineWidth = 2;
+          ctx.strokeRect(shaftX - shaftW/2 - 14, 16, shaftW + 28, h - 32);
+
+          // Cable
+          ctx.strokeStyle = th.fg; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(shaftX, 16); ctx.lineTo(shaftX, cabY); ctx.stroke();
+
+          // Cabin
+          ctx.fillStyle = th.card; ctx.strokeStyle = th.primary; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.roundRect(shaftX - shaftW/2, cabY, shaftW, cabH, 10); ctx.fill(); ctx.stroke();
+
+          // Scale & Person block
+          const m = Math.round(s.mass * 20);
+          const N = Math.max(0, m * (9.8 + s.force));
+          ctx.fillStyle = th.border; ctx.fillRect(shaftX - 38, cabY + cabH - 18, 76, 14);
+          ctx.fillStyle = th.primary;
+          ctx.beginPath(); ctx.roundRect(shaftX - 20, cabY + cabH - 72, 40, 52, 8); ctx.fill();
+          ctx.fillStyle = th.primary;
+          ctx.beginPath(); ctx.arc(shaftX, cabY + cabH - 86, 12, 0, Math.PI * 2); ctx.fill();
+
+          // Arrows N vs mg
+          const px = shaftX + 36, py = cabY + cabH - 48;
+          drawArrow(ctx, px, py, px, py + 42, th.fg, 2.5, 7);
+          drawArrow(ctx, px - 12, py, px - 12, py - Math.min(72, (N/(m*9.8))*42), th.success, 2.5, 7);
+          ctx.fillStyle = th.fg; ctx.font = '12px system-ui, sans-serif';
+          ctx.fillText(`mg=${(m*9.8).toFixed(0)}N`, px + 8, py + 38);
+          ctx.fillStyle = th.success; ctx.fillText(`N=${N.toFixed(0)}N`, px + 8, py - 24);
+
+          // Side readout gauge
+          const gx = w * 0.72, gy = h * 0.34;
+          ctx.fillStyle = th.muted; ctx.textAlign = 'center';
+          ctx.fillText('体重计实时示数', gx, gy - 14);
+          ctx.fillStyle = s.force > 0.1 ? th.warning : (s.force < -0.1 ? th.error : th.success);
+          ctx.font = 'bold 26px system-ui, sans-serif';
+          ctx.fillText(`${(N/9.8).toFixed(1)} kg`, gx, gy + 20);
+          ctx.font = '12px system-ui, sans-serif';
+          ctx.fillStyle = th.fg;
+          const desc = s.force > 0.1 ? '加速度向上 → 超重' : (s.force <= -9.7 ? 'a = -g → 完全失重' : (s.force < -0.1 ? '加速度向下 → 失重' : '匀速/静止 → 正常'));
+          ctx.fillText(desc, gx, gy + 48);
+          return;
+        }
+
+        // DIS Cart + Live a-F Scatter Plot
+        const trackY = compact ? h * 0.62 : h * 0.36;
+        const pad = 26;
+        const railW = compact ? w - pad * 2 : w * 0.56;
+        ctx.strokeStyle = th.fg; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(pad, trackY); ctx.lineTo(pad + railW, trackY); ctx.stroke();
+
+        // Pulley at end
+        ctx.fillStyle = th.card; ctx.strokeStyle = th.fg;
+        ctx.beginPath(); ctx.arc(pad + railW + 10, trackY - 12, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        const cx = pad + 26 + s.x * (railW - 84);
+        // String
+        ctx.strokeStyle = th.muted; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(cx + 26, trackY - 16); ctx.lineTo(pad + railW + 10, trackY - 22); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(pad + railW + 20, trackY - 12); ctx.lineTo(pad + railW + 20, trackY + 26 + s.x * 46); ctx.stroke();
+        // Hanging mass
+        ctx.fillStyle = th.warning;
+        ctx.fillRect(pad + railW + 10, trackY + 26 + s.x * 46, 20, 22);
+
+        // Cart
+        ctx.fillStyle = th.primary;
+        ctx.beginPath(); ctx.roundRect(cx - 26, trackY - 32, 52, 26, 6); ctx.fill();
+        ctx.fillStyle = th.fg;
+        ctx.beginPath(); ctx.arc(cx - 14, trackY - 4, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + 14, trackY - 4, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`${s.mass.toFixed(1)}kg`, cx, trackY - 15);
+
+        // Force arrow & friction arrow
+        drawArrow(ctx, cx + 26, trackY - 19, cx + 26 + s.force * 7, trackY - 19, th.success, 2.4, 7);
+        if (s.friction) drawArrow(ctx, cx - 26, trackY - 12, cx - 48, trackY - 12, th.error, 2.2, 6);
+
+        // Live a-F Graph on full view
+        if (!compact) {
+          const gx = pad, gy = h * 0.54, gw = w - pad * 2, gh = h * 0.36;
+          ctx.strokeStyle = th.fg; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
+          ctx.fillStyle = th.fg; ctx.textAlign = 'left'; ctx.font = '12px system-ui, sans-serif';
+          ctx.fillText('a-F 关系图 (当前 M 理论直线 + 采集散点)', gx + 8, gy + 14);
+          ctx.textAlign = 'right'; ctx.fillStyle = th.muted; ctx.fillText('F (N)', gx + gw, gy + gh + 16);
+
+          const maxF = 8, maxA = 8;
+          ctx.strokeStyle = th.c1; ctx.lineWidth = 2;
+          ctx.beginPath();
+          const fFric = s.friction ? 1.5 : 0;
+          for (let i = 0; i <= 40; i++) {
+            const F = (i / 40) * maxF;
+            const a = Math.max(0, F - fFric) / s.mass;
+            const px = gx + (F / maxF) * gw;
+            const py = gy + gh - Math.min(1, a / maxA) * gh;
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          // Captured dots
+          for (const pt of s.plotPoints) {
+            const px = gx + (pt.F / maxF) * gw;
+            const py = gy + gh - Math.min(1, pt.a / maxA) * gh;
+            ctx.fillStyle = th.c2;
+            ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+          }
+          // Current dot
+          const curA = Math.max(0, s.force - fFric) / s.mass;
+          ctx.fillStyle = th.success;
+          ctx.beginPath(); ctx.arc(gx + (s.force/maxF)*gw, gy + gh - Math.min(1, curA/maxA)*gh, 5.5, 0, Math.PI * 2); ctx.fill();
+        }
+      },
+
+      // --- Lab 5: Projectile & Circular Motion ---
+      drawLab5(ctx, w, h, th, compact) {
+        const s = this.state.lab5;
+        if (s.mode === 'circular') {
+          const cx = w / 2, cy = h / 2;
+          const maxR = Math.min(w, h) * 0.36;
+          const pxR = (s.radius / 2.2) * maxR;
+
+          ctx.strokeStyle = th.border; ctx.lineWidth = 2;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath(); ctx.arc(cx, cy, pxR, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Radius line
+          const bx = cx + Math.cos(s.ang) * pxR;
+          const by = cy + Math.sin(s.ang) * pxR;
+          ctx.strokeStyle = th.muted; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(bx, by); ctx.stroke();
+
+          // Center pivot
+          ctx.fillStyle = th.fg;
+          ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+
+          // Tangent velocity vector
+          const v = s.omega * s.radius;
+          const vx = -Math.sin(s.ang) * Math.min(64, v * 12);
+          const vy = Math.cos(s.ang) * Math.min(64, v * 12);
+          drawArrow(ctx, bx, by, bx + vx, by + vy, th.c1, 2.6, 8);
+
+          // Centripetal force/accel vector toward center
+          const an = s.omega * s.omega * s.radius;
+          const fLen = Math.min(pxR - 10, an * 5 + 16);
+          drawArrow(ctx, bx, by, bx - Math.cos(s.ang) * fLen, by - Math.sin(s.ang) * fLen, th.c2, 2.8, 8);
+
+          // Moving mass
+          ctx.fillStyle = th.primary;
+          ctx.beginPath(); ctx.arc(bx, by, 9, 0, Math.PI * 2); ctx.fill();
+
+          ctx.font = '12px system-ui, sans-serif';
+          ctx.fillStyle = th.c1; ctx.fillText('v (切线)', bx + vx + 4, by + vy);
+          ctx.fillStyle = th.c2; ctx.fillText('Fₙ / aₙ', cx + 10, cy - 8);
+          return;
+        }
+
+        // Projectile motion with simultaneous X and Y projections
+        const padL = 34, padR = 24, padT = 26, padB = 30;
+        const g = 9.8;
+        const tMax = Math.sqrt(2 * s.height / g);
+        const maxX = Math.max(40, s.v0 * tMax * 1.08);
+        const maxY = Math.max(25, s.height * 1.08);
+        const sx = (w - padL - padR) / maxX;
+        const sy = (h - padT - padB) / maxY;
+        const ox = padL, oy = h - padB - s.height * sy;
+
+        // Ground & platform
+        ctx.strokeStyle = th.fg; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(padL, h - padB); ctx.lineTo(w - padR, h - padB); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(padL, oy); ctx.lineTo(padL, h - padB); ctx.stroke();
+
+        // Trail
+        if (s.trail.length > 1) {
+          ctx.strokeStyle = th.primary; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          s.trail.forEach((pt, idx) => {
+            const px = ox + pt.x * sx, py = oy + pt.y * sy;
+            if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          });
+          ctx.stroke();
+          // Strobe dots
+          s.trail.filter((_, i) => i % 2 === 0).forEach(pt => {
+            withAlpha(ctx, 0.35, () => {
+              ctx.fillStyle = th.primary;
+              ctx.beginPath(); ctx.arc(ox + pt.x * sx, oy + pt.y * sy, 2.8, 0, Math.PI * 2); ctx.fill();
+            });
+          });
+        }
+
+        const tc = Math.min(s.t, tMax);
+        const cx = ox + s.v0 * tc * sx;
+        const cy = oy + 0.5 * g * tc * tc * sy;
+
+        // Projection guide lines
+        ctx.setLineDash([4, 3]); ctx.strokeStyle = th.muted; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(cx, oy); ctx.lineTo(cx, cy); ctx.lineTo(ox, cy); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Horizontal uniform ghost (red)
+        ctx.fillStyle = th.c2;
+        ctx.beginPath(); ctx.arc(cx, oy, 5.5, 0, Math.PI * 2); ctx.fill();
+        // Vertical free-fall ghost (green/blue)
+        ctx.fillStyle = th.c3;
+        ctx.beginPath(); ctx.arc(ox, cy, 5.5, 0, Math.PI * 2); ctx.fill();
+
+        // Velocity vectors
+        const vyNow = g * tc;
+        drawArrow(ctx, cx, cy, cx + s.v0 * 1.9, cy, th.c2, 2, 6);
+        drawArrow(ctx, cx, cy, cx, cy + vyNow * 1.5, th.c3, 2, 6);
+        drawArrow(ctx, cx, cy, cx + s.v0 * 1.9, cy + vyNow * 1.5, th.primary, 2.4, 7);
+
+        // Main ball
+        ctx.fillStyle = th.primary;
+        ctx.beginPath(); ctx.arc(cx, cy, 7.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.font = '12px system-ui, sans-serif';
+        ctx.fillStyle = th.c2; ctx.textAlign = 'left'; ctx.fillText('水平匀速投影', padL + 8, oy - 8);
+        ctx.fillStyle = th.c3; ctx.fillText('竖直自由落体', padL + 8, h - padB - 8);
+      },
+
+      // --- Lab 6: Gravity & Hohmann Transfer ---
+      drawLab6(ctx, w, h, th, compact) {
+        const s = this.state.lab6;
+        const cx = w / 2, cy = h / 2;
+        const unit = Math.min(w, h) * 0.165;
+        const earthR = unit * 0.52;
+
+        // Reference circular orbits
+        ctx.strokeStyle = th.border; ctx.lineWidth = 1.2;
+        [1.05, 1.65, 2.25].forEach(r => {
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.arc(cx, cy, r * unit, 0, Math.PI * 2); ctx.stroke();
+        });
+        ctx.setLineDash([]);
+
+        // Earth
+        ctx.fillStyle = th.c1;
+        ctx.beginPath(); ctx.arc(cx, cy, earthR, 0, Math.PI * 2); ctx.fill();
+        withAlpha(ctx, 0.58, () => {
+          ctx.fillStyle = th.c3;
+          ctx.beginPath(); ctx.arc(cx - earthR*0.25, cy - earthR*0.18, earthR*0.36, 0, Math.PI*2); ctx.fill();
+        });
+        ctx.fillStyle = '#ffffff'; ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('地球', cx, cy + 4);
+
+        let satX, satY, vx = 0, vy = 0;
+        if (s.transfer && s.transfer.phase === 'elliptic') {
+          const tr = s.transfer;
+          const a = (tr.r1 + tr.r2) / 2;
+          const e = (tr.r2 - tr.r1) / (tr.r2 + tr.r1);
+          const p = a * (1 - e * e);
+
+          // Draw elliptic transfer orbit
+          ctx.strokeStyle = th.warning; ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let i = 0; i <= 120; i++) {
+            const tht = (i / 120) * Math.PI * 2;
+            const rr = (p / (1 + e * Math.cos(tht))) * unit;
+            const px = cx + rr * Math.cos(tht);
+            const py = cy + rr * Math.sin(tht);
+            if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+
+          const r = (p / (1 + e * Math.cos(tr.theta))) * unit;
+          satX = cx + r * Math.cos(tr.theta);
+          satY = cy + r * Math.sin(tr.theta);
+          const r2 = (p / (1 + e * Math.cos(tr.theta + 0.05))) * unit;
+          vx = (r2 * Math.cos(tr.theta + 0.05) - r * Math.cos(tr.theta)) * 8;
+          vy = (r2 * Math.sin(tr.theta + 0.05) - r * Math.sin(tr.theta)) * 8;
+        } else {
+          const rr = s.radiusScale * unit;
+          withAlpha(ctx, 0.55, () => {
+            ctx.strokeStyle = th.primary; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
+          });
+
+          // Kepler equal-area swept wedge
+          const dAng = 0.55 / Math.pow(s.radiusScale, 1.2);
+          withAlpha(ctx, 0.16, () => {
+            ctx.fillStyle = th.primary;
+            ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, rr, s.ang - dAng, s.ang); ctx.closePath(); ctx.fill();
+          });
+
+          satX = cx + rr * Math.cos(s.ang);
+          satY = cy + rr * Math.sin(s.ang);
+          const vMag = Math.min(54, 42 / Math.sqrt(s.radiusScale));
+          vx = -Math.sin(s.ang) * vMag;
+          vy = Math.cos(s.ang) * vMag;
+        }
+
+        // Gravity vector toward Earth center
+        const angToCenter = Math.atan2(cy - satY, cx - satX);
+        drawArrow(ctx, satX, satY, satX + Math.cos(angToCenter) * 32, satY + Math.sin(angToCenter) * 32, th.c2, 2.2, 6);
+        // Velocity vector
+        drawArrow(ctx, satX, satY, satX + vx, satY + vy, th.success, 2.2, 6);
+        // Satellite
+        ctx.fillStyle = th.primary;
+        ctx.beginPath(); ctx.arc(satX, satY, 7, 0, Math.PI * 2); ctx.fill();
+
+        ctx.textAlign = 'left'; ctx.font = '12px system-ui, sans-serif';
+        ctx.fillStyle = th.muted;
+        ctx.fillText(s.transfer && s.transfer.phase === 'elliptic' ? '椭圆霍曼转移爬升中…' : '扇形面积 = 开普勒第二定律', 14, 22);
+      },
+
+      // --- Lab 7: Mechanical Energy Pendulum ---
+      drawLab7(ctx, w, h, th, compact) {
+        const s = this.state.lab7;
+        const m = 1.0, g = 9.8, L = 1.2;
+        const ek = 0.5 * m * Math.pow(s.omega * L, 2);
+        const ep = m * g * L * (1 - Math.cos(s.theta));
+        const eMax = Math.max(0.5, s.e0);
+
+        const pivotX = compact ? w * 0.34 : w * 0.30;
+        const pivotY = 34;
+        const ropePx = Math.min(compact ? h * 0.62 : h * 0.68, 175);
+        const bobX = pivotX + Math.sin(s.theta) * ropePx;
+        const bobY = pivotY + Math.cos(s.theta) * ropePx;
+
+        // Reference arc
+        ctx.strokeStyle = th.border; ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.arc(pivotX, pivotY, ropePx, Math.PI*0.1, Math.PI*0.9); ctx.stroke();
+        ctx.setLineDash([]);
+        // Pivot bar
+        ctx.strokeStyle = th.fg; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(pivotX - 36, pivotY); ctx.lineTo(pivotX + 36, pivotY); ctx.stroke();
+        // Rope & bob
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(pivotX, pivotY); ctx.lineTo(bobX, bobY); ctx.stroke();
+        ctx.fillStyle = th.primary;
+        ctx.beginPath(); ctx.arc(bobX, bobY, 13, 0, Math.PI * 2); ctx.fill();
+
+        // Velocity vector
+        const vt = s.omega * L;
+        if (Math.abs(vt) > 0.1) {
+          drawArrow(ctx, bobX, bobY, bobX + Math.cos(s.theta) * vt * 16, bobY - Math.sin(s.theta) * vt * 16, th.c1, 2.2, 6);
+        }
+
+        // Dynamic Energy Bars on right
+        const bx0 = compact ? w * 0.62 : w * 0.56;
+        const bw = compact ? 22 : 30;
+        const gap = compact ? 10 : 16;
+        const barTop = 38, barBot = h - 40, barH = barBot - barTop;
+
+        const bars = [
+          ['Ek', ek, th.c1],
+          ['Ep', ep, th.c3],
+          ['E总', ek + ep, th.primary],
+          ['Q热', s.heat, th.warning]
+        ];
+        bars.forEach(([lbl, val, col], idx) => {
+          const x = bx0 + idx * (bw + gap);
+          withAlpha(ctx, 0.38, () => {
+            ctx.fillStyle = th.border;
+            ctx.fillRect(x, barTop, bw, barH);
+          });
+          const fh = Math.min(1, val / eMax) * barH;
+          ctx.fillStyle = col;
+          ctx.fillRect(x, barBot - fh, bw, fh);
+          ctx.fillStyle = th.fg; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(lbl, x + bw/2, barBot + 16);
+        });
+
+        // Mini energy curve in full view bottom-right
+        ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = th.muted; ctx.textAlign = 'center';
+        ctx.fillText(s.damping ? '有空气阻力：E总 衰减 → 内能 Q' : '理想守恒：Ek + Ep = 恒定', bx0 + 1.5*(bw+gap) + bw/2, 22);
+      },
+
+      // --- Lab 8: Special Relativity Light Clock ---
+      drawLab8(ctx, w, h, th, compact) {
+        const s = this.state.lab8;
+        const topY = 54, botY = h - 66, ch = botY - topY;
+        const gamma = 1 / Math.sqrt(Math.max(0.01, 1 - s.beta * s.beta));
+
+        // Left: Stationary Clock A
+        const ax = w * 0.22;
+        ctx.fillStyle = th.fg; ctx.fillRect(ax - 28, topY - 6, 56, 6); ctx.fillRect(ax - 28, botY, 56, 6);
+        ctx.strokeStyle = th.border; ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(ax, topY); ctx.lineTo(ax, botY); ctx.stroke();
+        ctx.setLineDash([]);
+        const pyA = botY - s.yA * ch;
+        ctx.fillStyle = th.success;
+        ctx.beginPath(); ctx.arc(ax, pyA, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = th.fg; ctx.font = '12px system-ui, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('地面静止光钟', ax, topY - 18);
+        ctx.fillStyle = th.success; ctx.fillText(`Δt = ${s.t.toFixed(1)}s`, ax, botY + 26);
+
+        // Right: Moving Ship Clock B (diagonal path!)
+        const boxL = w * 0.42, boxR = w - 24, boxW = boxR - boxL;
+        const bx = boxL + 30 + s.xShip * (boxW - 60);
+        const shipW = Math.max(16, 56 / gamma); // Visual Lorentz contraction!
+        withAlpha(ctx, 0.14, () => {
+          ctx.fillStyle = th.primary;
+          ctx.fillRect(bx - shipW/2, topY - 6, shipW, ch + 12);
+        });
+        ctx.fillStyle = th.primary;
+        ctx.fillRect(bx - shipW/2, topY - 6, shipW, 6);
+        ctx.fillRect(bx - shipW/2, botY, shipW, 6);
+
+        // Zigzag photon path trail
+        if (s.trailB.length > 1) {
+          ctx.strokeStyle = th.c2; ctx.lineWidth = 2;
+          ctx.beginPath();
+          s.trailB.forEach((pt, idx) => {
+            const tx = boxL + 30 + pt.x * (boxW - 60);
+            const ty = botY - pt.y * ch;
+            if (idx === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
+          });
+          ctx.stroke();
+        }
+        const pyB = botY - s.yB * ch;
+        ctx.fillStyle = th.c2;
+        ctx.beginPath(); ctx.arc(bx, pyB, 6.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = th.fg; ctx.textAlign = 'center';
+        ctx.fillText(`飞船光钟 (v=${s.beta.toFixed(2)}c, γ=${gamma.toFixed(2)})`, (boxL+boxR)/2, topY - 18);
+        ctx.fillStyle = th.c2; ctx.fillText(`飞船 Δt₀ = ${(s.t/gamma).toFixed(1)}s`, (boxL+boxR)/2, botY + 26);
+
+        // Bottom caption explaining both clock dilation & length contraction
+        ctx.fillStyle = th.muted; ctx.font = '12px system-ui, sans-serif';
+        ctx.fillText(`光速 c 恒定 → 斜线更长 → 时钟变慢；沿运动方向飞船长度缩为原长 ${(100/gamma).toFixed(0)}%`, w/2, h - 14);
+      }
+    };
+
+    // ==================== 6. FLASHCARD & APP CONTROLLER ====================
+    const STORAGE_KEY = 'sh_physics_g1_state_v1';
+
+    const app = {
+      view: 'cards',
+      bookFilter: 'all',
+      chapterFilter: 'all',
+      typeFilter: 'all',
+      deck: [],
+      deckIdx: 0,
+      flipped: false,
+      hintOpen: false,
+      progress: {}, // cardId -> 'mastered' | 'review' | 'unsure'
+      bookmarks: {}, // cardId -> true
+
+      init() {
+        this.loadStorage();
+        this.renderCurriculumBar();
+        this.renderTypePills();
+        this.generateDeck(true);
+        this.updateHeaderProgress();
+        this.switchView('cards');
+        labs.init();
+        if (this.deck[0]) {
+          labs.loadLab(this.deck[0].labId, this.deck[0].labPreset || null, true);
+        }
+        this.bindKeyboard();
+      },
+
+      loadStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            this.progress = parsed.progress || {};
+            this.bookmarks = parsed.bookmarks || {};
+          }
+        } catch (_) {}
+      },
+
+      saveStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            progress: this.progress,
+            bookmarks: this.bookmarks
+          }));
+        } catch (_) {}
+      },
+
+      bindKeyboard() {
+        window.addEventListener('keydown', (e) => {
+          if (this.view !== 'cards') return;
+          if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+          if (e.code === 'Space') { e.preventDefault(); this.flipCard(); }
+          else if (e.code === 'ArrowRight') this.nextCard();
+          else if (e.code === 'ArrowLeft') this.prevCard();
+          else if (e.key === '1') this.rateCard('unsure');
+          else if (e.key === '2') this.rateCard('review');
+          else if (e.key === '3') this.rateCard('mastered');
+          else if (e.key.toLowerCase() === 'r') this.generateDeck();
+        });
+      },
+
+      switchView(view) {
+        this.view = view;
+        ['cards', 'labs', 'library'].forEach(v => {
+          document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+          document.getElementById(`nav-${v}`).classList.toggle('active-tab', v === view);
+        });
+        document.getElementById('curriculum-bar').classList.toggle('hidden', view === 'labs');
+        if (view === 'library') this.renderLibrary();
+        setTimeout(() => labs.renderCanvases(), 30);
+      },
+
+      setBookFilter(book) {
+        this.bookFilter = book;
+        if (book !== 'all' && this.chapterFilter !== 'all' && chMap[this.chapterFilter].book !== book) {
+          this.chapterFilter = 'all';
+        }
+        this.renderCurriculumBar();
+        if (this.view === 'cards') this.generateDeck();
+        else this.renderLibrary();
+      },
+
+      setChapterFilter(ch) {
+        this.chapterFilter = ch;
+        this.renderCurriculumBar();
+        if (this.view === 'cards') this.generateDeck();
+        else this.renderLibrary();
+      },
+
+      setTypeFilter(type) {
+        this.typeFilter = type;
+        this.renderTypePills();
+        this.generateDeck();
+      },
+
+      renderCurriculumBar() {
+        document.getElementById('book-all').classList.toggle('active-chip', this.bookFilter === 'all');
+        document.getElementById('book-1').classList.toggle('active-chip', this.bookFilter === 'b1');
+        document.getElementById('book-2').classList.toggle('active-chip', this.bookFilter === 'b2');
+
+        const visible = CHAPTERS.filter(c => this.bookFilter === 'all' || c.book === this.bookFilter);
+        const pills = [`<button type="button" onclick="app.setChapterFilter('all')" class="btn-press px-2.5 py-1 rounded-lg text-xs border whitespace-nowrap ${this.chapterFilter === 'all' ? 'active-chip' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]'}">全部章节</button>`];
+        visible.forEach(c => {
+          pills.push(`<button type="button" onclick="app.setChapterFilter('${c.id}')" class="btn-press px-2.5 py-1 rounded-lg text-xs border whitespace-nowrap ${this.chapterFilter === c.id ? 'active-chip' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]'}">${c.short}</button>`);
+        });
+        document.getElementById('chapter-pills').innerHTML = pills.join('');
+      },
+
+      renderTypePills() {
+        const el = document.getElementById('type-pills');
+        el.innerHTML = `<span class="text-xs text-[var(--muted-foreground)] mr-1">卡型</span>` + CARD_TYPES.map(t =>
+          `<button type="button" onclick="app.setTypeFilter('${t.id}')" class="btn-press px-2.5 py-1 rounded-lg text-xs border whitespace-nowrap ${this.typeFilter === t.id ? 'active-chip' : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]'}">${t.label}</button>`
+        ).join('');
+      },
+
+      getAllowedChapterIds() {
+        return CHAPTERS
+          .filter(c => (this.bookFilter === 'all' || c.book === this.bookFilter) && (this.chapterFilter === 'all' || c.id === this.chapterFilter))
+          .map(c => c.id);
+      },
+
+      generateDynamicCards(allowedChs, count) {
+        const out = [];
+        let pool = GENERATORS.map(fn => fn());
+        // Keep matching chapters; regenerate cleanly if needed
+        let safety = 0;
+        while (out.length < count && safety < 40) {
+          safety++;
+          const sample = shuffle(GENERATORS);
+          for (const fn of sample) {
+            const card = fn();
+            if (allowedChs.includes(card.ch)) {
+              out.push(card);
+              if (out.length >= count) break;
+            }
+          }
+        }
+        return out;
+      },
+
+      generateDeck(isInitial = false) {
+        const allowed = this.getAllowedChapterIds();
+        const sizeEl = document.getElementById('deck-size');
+        const desired = isInitial ? 8 : parseInt(sizeEl ? sizeEl.value : '8', 10);
+
+        let basePool = BASE_CARDS.filter(c => allowed.includes(c.ch) && (this.typeFilter === 'all' || c.type === this.typeFilter));
+        basePool = shuffle(basePool);
+
+        let built = [];
+        if (this.typeFilter === 'calc') {
+          built = this.generateDynamicCards(allowed, desired);
+        } else if (this.typeFilter === 'all') {
+          const dynCount = desired === 1 ? (Math.random() < 0.45 ? 1 : 0) : Math.max(1, Math.round(desired * 0.35));
+          const dynCards = this.generateDynamicCards(allowed, dynCount);
+          const pickBase = basePool.slice(0, desired - dynCards.length);
+          built = shuffle([...pickBase, ...dynCards]);
+        } else {
+          built = basePool.slice(0, desired);
+          if (built.length === 0) built = shuffle(BASE_CARDS.filter(c => allowed.includes(c.ch))).slice(0, desired);
+        }
+
+        if (built.length === 0) built = shuffle(BASE_CARDS).slice(0, 5);
+        this.deck = built;
+        this.deckIdx = 0;
+        this.flipped = false;
+        this.hintOpen = false;
+        this.renderCurrentCard();
+      },
+
+      drawRandomCalcCard() {
+        const allowed = this.getAllowedChapterIds();
+        const card = this.generateDynamicCards(allowed, 1)[0];
+        if (!card) return;
+        this.deck.splice(this.deckIdx, 0, card);
+        this.flipped = false;
+        this.hintOpen = false;
+        this.renderCurrentCard();
+      },
+
+      drawCardsForCurrentLab() {
+        const doc = LAB_DOCS[labs.activeLabId];
+        this.bookFilter = chMap[doc.ch].book;
+        this.chapterFilter = doc.ch;
+        this.typeFilter = 'all';
+        this.renderCurriculumBar();
+        this.renderTypePills();
+        this.generateDeck();
+        this.switchView('cards');
+      },
+
+      renderCurrentCard() {
+        const card = this.deck[this.deckIdx];
+        if (!card) return;
+        const ch = chMap[card.ch];
+
+        // Flip reset
+        const inner = document.getElementById('flashcard-inner');
+        inner.classList.toggle('is-flipped', this.flipped);
+
+        // Counter & Progress
+        document.getElementById('deck-counter').textContent = `第 ${this.deckIdx + 1} / ${this.deck.length} 张`;
+        document.getElementById('deck-source-badge').textContent = `必修${ch.book === 'b1' ? '一' : '二'} · 第${ch.num}章`;
+        document.getElementById('deck-progress-bar').style.width = `${((this.deckIdx + 1) / this.deck.length) * 100}%`;
+
+        // Tags
+        document.getElementById('card-chapter-tag').textContent = `第${ch.num}章 ${ch.title}`;
+        document.getElementById('card-type-tag').textContent = typeLabel(card.type);
+        document.getElementById('card-dynamic-tag').classList.toggle('hidden', !card.isDynamic);
+
+        // Bookmark & Status
+        const bm = !!this.bookmarks[card.id];
+        document.getElementById('bookmark-icon').textContent = bm ? '★' : '☆';
+        document.getElementById('btn-bookmark').classList.toggle('active-chip', bm);
+
+        const st = this.progress[card.id];
+        const stTag = document.getElementById('card-status-tag');
+        if (st) {
+          stTag.className = `px-2 py-0.5 rounded-md text-xs font-medium ${st === 'mastered' ? 'status-pill-mastered' : st === 'review' ? 'status-pill-review' : 'status-pill-unsure'}`;
+          stTag.textContent = st === 'mastered' ? '已掌握' : st === 'review' ? '模糊' : '不会';
+          stTag.classList.remove('hidden');
+        } else {
+          stTag.classList.add('hidden');
+        }
+
+        // Front content
+        document.getElementById('card-title').innerHTML = card.title;
+        document.getElementById('card-question').innerHTML = card.question;
+
+        const diag = document.getElementById('card-diagram');
+        if (card.diagram) { diag.innerHTML = card.diagram; diag.classList.remove('hidden'); }
+        else { diag.innerHTML = ''; diag.classList.add('hidden'); }
+
+        // Dynamic MCQ area
+        const quizArea = document.getElementById('card-quiz-area');
+        const feedback = document.getElementById('card-quiz-feedback');
+        feedback.classList.add('hidden');
+        if (card.options && card.options.length > 0) {
+          quizArea.classList.remove('hidden');
+          document.getElementById('card-mcq-options').innerHTML = card.options.map((opt, idx) =>
+            `<button type="button" data-idx="${idx}" onclick="app.checkMcq(${idx})" class="btn-press text-left px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-medium hover:border-[var(--primary)]">
+              <span class="text-[var(--muted-foreground)] mr-1.5">${String.fromCharCode(65 + idx)}.</span>${opt.text}
+            </button>`
+          ).join('');
+        } else {
+          quizArea.classList.add('hidden');
+        }
+
+        // Hint
+        document.getElementById('card-hint-text').innerHTML = card.hint || '先回顾本章的核心定义与受力/运动分析步骤。';
+        document.getElementById('card-hint-box').classList.toggle('hidden', !this.hintOpen);
+
+        // Back content
+        document.getElementById('back-chapter-tag').textContent = `沪科技版 第${ch.num}章`;
+        document.getElementById('back-answer').innerHTML = card.answer;
+        const fBox = document.getElementById('back-formula-box');
+        if (card.formula) { document.getElementById('back-formula').innerHTML = card.formula; fBox.classList.remove('hidden'); }
+        else { fBox.classList.add('hidden'); }
+
+        document.getElementById('back-steps').innerHTML = (card.steps || []).map((s, i) =>
+          `<li class="flex gap-2.5">
+            <span class="shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-bold mt-0.5" style="background: color-mix(in srgb, var(--primary) 13%, transparent); color: var(--primary);">${i + 1}</span>
+            <span>${s}</span>
+          </li>`
+        ).join('');
+
+        const pBox = document.getElementById('back-pitfall-box');
+        if (card.pitfall) { document.getElementById('back-pitfall').innerHTML = card.pitfall; pBox.classList.remove('hidden'); }
+        else { pBox.classList.add('hidden'); }
+
+        document.getElementById('back-lab-name').textContent = LAB_DOCS[card.labId].title;
+
+        // Nav buttons & dots
+        document.getElementById('btn-prev-card').disabled = this.deckIdx === 0;
+        document.getElementById('btn-next-card').disabled = this.deckIdx === this.deck.length - 1;
+        document.getElementById('deck-dots').innerHTML = this.deck.map((d, i) => {
+          const r = this.progress[d.id];
+          const bg = i === this.deckIdx
+            ? 'var(--primary)'
+            : r === 'mastered' ? 'var(--success)' : r === 'review' ? 'var(--warning)' : r === 'unsure' ? 'var(--error)' : 'var(--border)';
+          return `<button type="button" onclick="app.goToCard(${i})" aria-label="跳转第${i+1}张" class="h-2 rounded-full transition-all duration-200" style="width: ${i === this.deckIdx ? '20px' : '8px'}; background: ${bg};"></button>`;
+        }).join('');
+
+        // Sync right-side mini live lab automatically to match this card!
+        if (labs.rafId) {
+          labs.loadLab(card.labId, card.labPreset || null, true);
+        }
+      },
+
+      checkMcq(optIdx) {
+        const card = this.deck[this.deckIdx];
+        if (!card || !card.options) return;
+        const buttons = document.querySelectorAll('#card-mcq-options > button');
+        buttons.forEach((btn, idx) => {
+          btn.disabled = true;
+          btn.classList.remove('mcq-correct', 'mcq-wrong');
+          if (card.options[idx].isCorrect) btn.classList.add('mcq-correct');
+          else if (idx === optIdx) btn.classList.add('mcq-wrong');
+        });
+        const fb = document.getElementById('card-quiz-feedback');
+        fb.classList.remove('hidden');
+        if (card.options[optIdx].isCorrect) {
+          fb.style.background = 'color-mix(in srgb, var(--success) 13%, transparent)';
+          fb.style.color = 'var(--success)';
+          fb.innerHTML = '✓ 回答正确！按空格或点「查看答案与详细讲解」巩固推导过程。';
+        } else {
+          fb.style.background = 'color-mix(in srgb, var(--error) 12%, transparent)';
+          fb.style.color = 'var(--error)';
+          fb.innerHTML = '✗ 再检查一下单位、公式系数或临界条件！已为你标出正确选项，翻面可看详细讲解。';
+        }
+      },
+
+      flipCard() {
+        this.flipped = !this.flipped;
+        document.getElementById('flashcard-inner').classList.toggle('is-flipped', this.flipped);
+      },
+
+      toggleHint() {
+        this.hintOpen = !this.hintOpen;
+        document.getElementById('card-hint-box').classList.toggle('hidden', !this.hintOpen);
+      },
+
+      toggleBookmark() {
+        const card = this.deck[this.deckIdx];
+        if (!card) return;
+        if (this.bookmarks[card.id]) delete this.bookmarks[card.id];
+        else this.bookmarks[card.id] = true;
+        this.saveStorage();
+        this.renderCurrentCard();
+      },
+
+      rateCard(status) {
+        const card = this.deck[this.deckIdx];
+        if (!card) return;
+        this.progress[card.id] = status;
+        this.saveStorage();
+        this.updateHeaderProgress();
+        if (this.deckIdx < this.deck.length - 1) {
+          this.deckIdx++;
+          this.flipped = false;
+          this.hintOpen = false;
+        }
+        this.renderCurrentCard();
+      },
+
+      nextCard() {
+        if (this.deckIdx < this.deck.length - 1) {
+          this.deckIdx++;
+          this.flipped = false;
+          this.hintOpen = false;
+          this.renderCurrentCard();
+        }
+      },
+
+      prevCard() {
+        if (this.deckIdx > 0) {
+          this.deckIdx--;
+          this.flipped = false;
+          this.hintOpen = false;
+          this.renderCurrentCard();
+        }
+      },
+
+      goToCard(i) {
+        this.deckIdx = i;
+        this.flipped = false;
+        this.hintOpen = false;
+        this.renderCurrentCard();
+      },
+
+      syncCurrentCardToLab(openFullView) {
+        const card = this.deck[this.deckIdx];
+        if (!card) return;
+        labs.loadLab(card.labId, card.labPreset || null, true);
+        if (openFullView) this.switchView('labs');
+      },
+
+      updateHeaderProgress() {
+        const total = BASE_CARDS.length;
+        const done = BASE_CARDS.filter(c => this.progress[c.id] === 'mastered').length;
+        document.getElementById('header-progress-text').textContent = `${done} / ${total}`;
+        document.getElementById('header-progress-bar').style.width = `${Math.round((done / total) * 100)}%`;
+      },
+
+      renderLibrary() {
+        const allowed = this.getAllowedChapterIds();
+        const q = (document.getElementById('lib-search').value || '').trim().toLowerCase();
+        const sf = document.getElementById('lib-status-filter').value;
+
+        const items = BASE_CARDS.filter(c => {
+          if (!allowed.includes(c.ch)) return false;
+          const st = this.progress[c.id] || 'new';
+          if (sf === 'bookmarked' && !this.bookmarks[c.id]) return false;
+          if (['unsure', 'review', 'mastered', 'new'].includes(sf) && st !== sf) return false;
+          if (q) {
+            const hay = `${c.title} ${c.question} ${c.answer} ${c.pitfall || ''} ${chMap[c.ch].title}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        document.getElementById('lib-count').textContent = `共 ${items.length} 张教材核心卡`;
+        document.getElementById('lib-grid').innerHTML = items.map(c => {
+          const ch = chMap[c.ch];
+          const st = this.progress[c.id];
+          const badge = st === 'mastered' ? '<span class="status-pill-mastered px-2 py-0.5 rounded text-[11px]">已掌握</span>'
+            : st === 'review' ? '<span class="status-pill-review px-2 py-0.5 rounded text-[11px]">模糊</span>'
+            : st === 'unsure' ? '<span class="status-pill-unsure px-2 py-0.5 rounded text-[11px]">不会</span>'
+            : '<span class="tag-chip px-2 py-0.5 rounded text-[11px]">未练</span>';
+          return `<article class="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 flex flex-col justify-between gap-3 hover:border-[var(--primary)] transition-colors">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-medium text-[var(--primary)]">第${ch.num}章 · ${typeLabel(c.type)}</span>
+                <div class="flex items-center gap-1.5">
+                  ${this.bookmarks[c.id] ? '<span style="color: var(--warning);" class="text-xs">★</span>' : ''}
+                  ${badge}
+                </div>
+              </div>
+              <h3 class="text-sm font-bold leading-snug">${c.title}</h3>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed line-clamp-2">${c.answer.replace(/<[^>]+>/g, '')}</p>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+              <button type="button" onclick="app.openCardFromLibrary('${c.id}')" class="btn-press text-xs font-semibold text-[var(--primary)] hover:underline">
+                练习此卡 →
+              </button>
+              <button type="button" onclick="app.openLabById('${c.labId}')" class="btn-press px-2.5 py-1 rounded-lg border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:border-[var(--primary)]">
+                看实验
+              </button>
+            </div>
+          </article>`;
+        }).join('') || `<div class="col-span-full text-center py-10 text-xs text-[var(--muted-foreground)]">没有找到符合条件的知识点卡片</div>`;
+      },
+
+      openCardFromLibrary(id) {
+        const card = BASE_CARDS.find(c => c.id === id);
+        if (!card) return;
+        this.deck = [card, ...shuffle(BASE_CARDS.filter(c => c.ch === card.ch && c.id !== id))];
+        this.deckIdx = 0;
+        this.flipped = false;
+        this.hintOpen = false;
+        this.switchView('cards');
+        this.renderCurrentCard();
+      },
+
+      openLabById(labId) {
+        labs.loadLab(labId, null, true);
+        this.switchView('labs');
+      },
+
+      _resetTimer: null,
+      resetAllProgress() {
+        const btn = document.getElementById('btn-reset-progress');
+        if (!btn) return;
+        if (!btn.dataset.confirming) {
+          btn.dataset.confirming = '1';
+          btn.textContent = '确认清空全部进度？';
+          btn.style.borderColor = 'var(--error)';
+          btn.style.color = 'var(--error)';
+          clearTimeout(this._resetTimer);
+          this._resetTimer = setTimeout(() => {
+            delete btn.dataset.confirming;
+            btn.textContent = '重置进度';
+            btn.style.borderColor = '';
+            btn.style.color = '';
+          }, 3500);
+          return;
+        }
+        clearTimeout(this._resetTimer);
+        delete btn.dataset.confirming;
+        btn.textContent = '重置进度';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+        this.progress = {};
+        this.bookmarks = {};
+        this.saveStorage();
+        this.updateHeaderProgress();
+        this.renderLibrary();
+      }
+    };
+
+    // Expose globals for inline HTML handlers
+    window.app = app;
+    window.labs = labs;
+
+    window.toggleSiteTheme = () => {
+      const root = document.documentElement;
+      const isDark = root.classList.contains("dark") || (!root.classList.contains("light") && window.matchMedia("(prefers-color-scheme: dark)").matches);
+      root.classList.remove("dark", "light");
+      root.classList.add(isDark ? "light" : "dark");
+      try { localStorage.setItem("sh_phy_theme", isDark ? "light" : "dark"); } catch (_) {}
+      window.dispatchEvent(new Event("themechange"));
+    };
+    try {
+      const savedTheme = localStorage.getItem("sh_phy_theme");
+      if (savedTheme === "dark" || savedTheme === "light") document.documentElement.classList.add(savedTheme);
+    } catch (_) {}
+    // Boot
+    app.init();
+  })();
+  </script>
+</body>
+</html>
